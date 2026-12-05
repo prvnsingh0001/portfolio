@@ -23,6 +23,27 @@
 .brand{font-family:var(--font-display);font-size:25px;font-weight:700;letter-spacing:-.04em}.brand i{color:var(--lime);font-style:normal}
 .topnav{display:flex;align-items:center;gap:34px}.topnav a{position:relative;font:500 11px var(--font-mono);text-transform:uppercase;letter-spacing:.13em;transition:color .2s}
 .topnav a:after{content:"";position:absolute;left:0;bottom:-7px;height:2px;width:100%;transform:scaleX(0);transform-origin:left;background:linear-gradient(90deg,var(--lime),var(--coral));transition:transform .35s var(--ease)}
+       
+.topnav a.dashboard-nav {
+  background: var(--lime);
+  color: #171a19;
+  padding: 11px 17px;
+  border-radius: 30px;
+  font-weight: 700;
+  letter-spacing: .06em;
+  transition: transform .25s, box-shadow .25s;
+}
+
+.topnav a.dashboard-nav:after {
+  display: none;
+}
+
+.topnav a.dashboard-nav:hover {
+  color: #171a19;
+  transform: translateY(-2px);
+  box-shadow: 0 5px 20px #d8f36a55;
+}
+
 .topnav a:hover:after,.topnav a.on{color:var(--lime)}.topnav a:hover:after,.topnav a.on:after{transform:scaleX(1)}
 .top-actions{display:flex;align-items:center;gap:22px}.theme-toggle{border:1px solid #ffffff54;background:transparent;color:var(--cream);width:40px;height:40px;border-radius:50%;display:grid;place-items:center;transition:background .2s,transform .2s}.theme-toggle:hover{background:#ffffff20;transform:rotate(20deg)}.theme-toggle svg{width:18px;height:18px}.menu-toggle{display:none;border:0;background:none;color:var(--cream);font-size:25px}
 .hero{position:relative;min-height:760px;height:100svh;max-height:1050px;background:var(--deep);color:var(--cream);overflow:hidden;display:flex;align-items:center}
@@ -158,7 +179,12 @@
 <header class="topbar" id="topbar">
 <a class="brand" href="#top">Praveen<i> Singh</i></a>
 <nav class="topnav" id="topnav" aria-label="Main">
-<a href="#work">Work</a><a href="#expertise">Expertise</a><a href="#skills">Skills</a><a href="#experience">Experience</a><a href="#contact">Contact</a>
+<a href="#work">Work</a>
+<a href="#expertise">Expertise</a>
+<a href="#skills">Skills</a>
+<a href="#experience">Experience</a>
+<a href="#contact">Contact</a>
+<a href="/dashboard/login.html" class="dashboard-nav">Dashboard ↗</a>
 </nav>
 <div class="top-actions">
 <button class="theme-toggle" id="themeToggle" type="button" aria-label="Toggle dark mode">
