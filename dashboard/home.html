@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -438,14 +437,20 @@ function chartDefaults(){
   Chart.defaults.font.size=10;
 }
 
+// ===== FIXED: uses getSession() (local, fast) instead of getUser() (network call) =====
 async function checkLogin(){
-  const {data:{user},error}=await db.auth.getUser();
+  // 1) Local session se check
+  const {data:{session},error:sessionError}=await db.auth.getSession();
 
-  if(error||!user){
+  if(sessionError||!session){
+    console.error("No session:",sessionError);
     location.href="login.html";
     return false;
   }
 
+  const user=session.user;
+
+  // 2) Profile fetch
   const {data:profile,error:profileError}=await db
     .from("profiles")
     .select("role,assigned_plant,email")
@@ -453,12 +458,18 @@ async function checkLogin(){
     .single();
 
   if(profileError||!profile){
+    console.error("Profile error:",profileError);
     $("message").textContent="Unable to verify account permissions.";
     return false;
   }
 
   currentProfile=profile;
   $("userInfo").textContent=user.email+" | "+profile.role.toUpperCase();
+
+  if(!["admin","manager","director","viewer"].includes(profile.role)){
+    $("message").textContent="Access denied.";
+    return false;
+  }
 
   if(profile.role==="viewer"){
     if(!profile.assigned_plant){
@@ -469,12 +480,7 @@ async function checkLogin(){
     $("plantFilter").disabled=true;
   }
 
-  if(!["admin","manager","director","viewer"].includes(profile.role)){
-    $("message").textContent="Access denied.";
-    return false;
-  }
-
-  // Upload page is only available to Admin.
+  // Upload page sirf Admin ke liye
   if(profile.role!=="admin"){
     $("uploadLink").style.display="none";
   }
