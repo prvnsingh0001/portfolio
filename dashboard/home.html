@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -13,20 +14,16 @@
   --bg:#0b1220;
   --sidebar:#101a2d;
   --card:#151f33;
-  --card2:#1b2941;
   --border:#293750;
   --text:#f1f5f9;
   --muted:#94a3b8;
   --blue:#38bdf8;
   --green:#34d399;
-  --purple:#a78bfa;
-  --orange:#fb923c;
-  --red:#fb7185;
 }
 *{box-sizing:border-box}
 body{
   margin:0;background:var(--bg);color:var(--text);
-  font-family:Inter,Arial,sans-serif;
+  font-family:Arial,sans-serif;
 }
 button,input,select{font:inherit}
 button{cursor:pointer}
@@ -59,13 +56,13 @@ button{cursor:pointer}
 }
 .main{margin-left:245px;width:calc(100% - 245px);min-width:0}
 .topbar{
-  height:76px;padding:0 30px;border-bottom:1px solid var(--border);
+  min-height:76px;padding:14px 30px;border-bottom:1px solid var(--border);
   display:flex;align-items:center;justify-content:space-between;gap:15px;
   background:#0d1728;
 }
 .top-title h1{font-size:19px;margin:0}
 .top-title p{font-size:11px;color:var(--muted);margin:5px 0 0}
-.top-actions{display:flex;align-items:center;gap:10px}
+.top-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .user-pill{
   padding:9px 13px;border:1px solid var(--border);border-radius:9px;
   color:#cbd5e1;font-size:11px;
@@ -90,6 +87,7 @@ button{cursor:pointer}
   padding:12px 15px;border:1px solid var(--border);
   border-radius:9px;background:#142239;color:#cbd5e1;
   font-size:12px;margin-bottom:18px;
+  overflow-wrap:anywhere;
 }
 .filters{
   display:grid;grid-template-columns:repeat(4,minmax(130px,1fr)) auto;
@@ -130,7 +128,6 @@ input:focus,select:focus{border-color:var(--blue)}
 .green{--glow:#059669}
 .purple{--glow:#7c3aed}
 .orange{--glow:#ea580c}
-.red{--glow:#e11d48}
 .chart-grid{
   display:grid;grid-template-columns:1.5fr 1fr;
   gap:16px;margin-bottom:17px;
@@ -177,7 +174,7 @@ tbody tr:hover{background:#1b2b43}
 }
 .empty{text-align:center;padding:30px;color:var(--muted)}
 .footer{text-align:center;color:#64748b;font-size:10px;padding:25px}
-.mobile-menu{display:none}
+
 @media(max-width:1100px){
  .kpis{grid-template-columns:repeat(2,1fr)}
  .filters{grid-template-columns:repeat(2,1fr)}
@@ -186,11 +183,10 @@ tbody tr:hover{background:#1b2b43}
 @media(max-width:760px){
  .sidebar{display:none}
  .main{margin:0;width:100%}
- .topbar{padding:0 15px;height:68px}
+ .topbar{padding:14px 15px}
  .top-title h1{font-size:15px}
  .user-pill{display:none}
  .content{padding:18px 13px}
- .mobile-menu{display:block}
  .filters{grid-template-columns:1fr 1fr}
  .chart-grid,.chart-grid.equal{grid-template-columns:1fr}
  .kpis{gap:9px}
@@ -259,7 +255,7 @@ tbody tr:hover{background:#1b2b43}
     <span class="live">LIVE DATABASE CONNECTION</span>
   </section>
 
-  <div class="message" id="message">Connecting to database...</div>
+  <div class="message" id="message">Checking login session...</div>
 
   <section class="filters">
     <div>
@@ -297,57 +293,41 @@ tbody tr:hover{background:#1b2b43}
   <section class="kpis">
     <div class="kpi blue">
       <div class="kpi-head"><span class="kpi-label">TOTAL GRNs</span><span class="kpi-icon">▤</span></div>
-      <h2 id="totalGrns">0</h2>
-      <small>Distinct GRN numbers</small>
+      <h2 id="totalGrns">0</h2><small>Distinct GRN numbers</small>
     </div>
     <div class="kpi green">
       <div class="kpi-head"><span class="kpi-label">PURCHASE VALUE</span><span class="kpi-icon">₹</span></div>
-      <h2 id="totalAmount">₹0</h2>
-      <small>Total GRN item value</small>
+      <h2 id="totalAmount">₹0</h2><small>Total GRN item value</small>
     </div>
     <div class="kpi purple">
       <div class="kpi-head"><span class="kpi-label">GRN ITEM LINES</span><span class="kpi-icon">▦</span></div>
-      <h2 id="totalLines">0</h2>
-      <small>Total item records</small>
+      <h2 id="totalLines">0</h2><small>Total item records</small>
     </div>
     <div class="kpi orange">
       <div class="kpi-head"><span class="kpi-label">PENDING ITEM LINES</span><span class="kpi-icon">◷</span></div>
-      <h2 id="pendingLines">0</h2>
-      <small>Not yet approved</small>
+      <h2 id="pendingLines">0</h2><small>Not yet approved</small>
     </div>
   </section>
 
   <section id="analytics">
     <div class="chart-grid">
       <div class="panel">
-        <div class="panel-head">
-          <h3>Monthly Purchase Trend</h3>
-          <span>Purchase value by month</span>
-        </div>
+        <div class="panel-head"><h3>Monthly Purchase Trend</h3><span>Purchase value by month</span></div>
         <div class="chart-box"><canvas id="monthlyChart"></canvas></div>
       </div>
       <div class="panel">
-        <div class="panel-head">
-          <h3>GRN Status Distribution</h3>
-          <span>Item line status</span>
-        </div>
+        <div class="panel-head"><h3>GRN Status Distribution</h3><span>Item line status</span></div>
         <div class="chart-box"><canvas id="statusChart"></canvas></div>
       </div>
     </div>
 
     <div class="chart-grid equal">
       <div class="panel">
-        <div class="panel-head">
-          <h3>Supplier-wise Purchase Value</h3>
-          <span>Top 8 suppliers</span>
-        </div>
+        <div class="panel-head"><h3>Supplier-wise Purchase Value</h3><span>Top 8 suppliers</span></div>
         <div class="chart-box small"><canvas id="supplierChart"></canvas></div>
       </div>
       <div class="panel">
-        <div class="panel-head">
-          <h3>Item Group-wise Purchase Value</h3>
-          <span>Top 8 item groups</span>
-        </div>
+        <div class="panel-head"><h3>Item Group-wise Purchase Value</h3><span>Top 8 item groups</span></div>
         <div class="chart-box small"><canvas id="itemChart"></canvas></div>
       </div>
     </div>
@@ -376,7 +356,7 @@ tbody tr:hover{background:#1b2b43}
           </tr>
         </thead>
         <tbody id="grnTable">
-          <tr><td colspan="11" class="empty">Loading...</td></tr>
+          <tr><td colspan="11" class="empty">Waiting for login...</td></tr>
         </tbody>
       </table>
     </div>
@@ -395,7 +375,17 @@ tbody tr:hover{background:#1b2b43}
 const SUPABASE_URL = "https://afqppxphvdhhftskkewx.supabase.co";
 const SUPABASE_KEY = "sb_publishable_YpOi7bWHKRbu-KWbgUG_qfb05lK7";
 
-const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+const db = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY,
+  {
+    auth: {
+      persistSession: true,
+      autoRefreshToken: true,
+      detectSessionInUrl: true
+    }
+  }
+);
 
 let allRecords = [];
 let currentProfile = null;
@@ -428,66 +418,97 @@ function displayDate(value){
 }
 
 function destroyChart(id){
-  if(charts[id]){charts[id].destroy();delete charts[id];}
+  if(charts[id]){
+    charts[id].destroy();
+    delete charts[id];
+  }
 }
 
 function chartDefaults(){
+  if(typeof Chart==="undefined")return;
   Chart.defaults.color="#94a3b8";
   Chart.defaults.font.family="Arial";
   Chart.defaults.font.size=10;
 }
 
-// ===== FIXED: uses getSession() (local, fast) instead of getUser() (network call) =====
+// SESSION + PROFILE VERIFICATION
 async function checkLogin(){
-  // 1) Local session se check
-  const {data:{session},error:sessionError}=await db.auth.getSession();
+  $("message").textContent="Checking saved login session...";
 
-  if(sessionError||!session){
-    console.error("No session:",sessionError);
-    location.href="login.html";
-    return false;
-  }
+  try{
+    const {data,error}=await db.auth.getSession();
 
-  const user=session.user;
+    console.log("SESSION CHECK:",{
+      error:error,
+      sessionExists:!!data?.session,
+      storageKeys:Object.keys(localStorage).filter(k=>k.startsWith("sb-"))
+    });
 
-  // 2) Profile fetch
-  const {data:profile,error:profileError}=await db
-    .from("profiles")
-    .select("role,assigned_plant,email")
-    .eq("id",user.id)
-    .single();
-
-  if(profileError||!profile){
-    console.error("Profile error:",profileError);
-    $("message").textContent="Unable to verify account permissions.";
-    return false;
-  }
-
-  currentProfile=profile;
-  $("userInfo").textContent=user.email+" | "+profile.role.toUpperCase();
-
-  if(!["admin","manager","director","viewer"].includes(profile.role)){
-    $("message").textContent="Access denied.";
-    return false;
-  }
-
-  if(profile.role==="viewer"){
-    if(!profile.assigned_plant){
-      $("message").textContent="No plant assigned to this Viewer account.";
+    if(error){
+      $("message").textContent="Session error: "+error.message;
+      console.error(error);
       return false;
     }
-    $("plantFilter").value=profile.assigned_plant;
-    $("plantFilter").disabled=true;
-  }
 
-  // Upload page sirf Admin ke liye
-  if(profile.role!=="admin"){
-    $("uploadLink").style.display="none";
-  }
+    if(!data.session){
+      $("message").textContent=
+        "No saved session found on this page. Please check browser console (F12).";
+      console.error("NO SUPABASE SESSION FOUND");
+      return false;
+    }
 
-  return true;
+    const user=data.session.user;
+
+    $("message").textContent="Session found. Verifying employee permissions...";
+
+    const {data:profile,error:profileError}=await db
+      .from("profiles")
+      .select("role,assigned_plant,email")
+      .eq("id",user.id)
+      .single();
+
+    if(profileError||!profile){
+      console.error("PROFILE ERROR:",profileError);
+      $("message").textContent=
+        "Profile verification failed: "+(profileError?.message||"Profile not found");
+      return false;
+    }
+
+    currentProfile=profile;
+
+    $("userInfo").textContent=
+      user.email+" | "+profile.role.toUpperCase();
+
+    if(!["admin","manager","director","viewer"].includes(profile.role)){
+      $("message").textContent="Access denied: unauthorised role.";
+      return false;
+    }
+
+    if(profile.role==="viewer"){
+      if(!profile.assigned_plant){
+        $("message").textContent="No plant assigned to this Viewer account.";
+        return false;
+      }
+
+      $("plantFilter").value=profile.assigned_plant;
+      $("plantFilter").disabled=true;
+    }
+
+    if(profile.role!=="admin"){
+      $("uploadLink").style.display="none";
+    }
+
+    console.log("LOGIN AND PROFILE VERIFIED");
+    return true;
+
+  }catch(error){
+    console.error("CHECK LOGIN ERROR:",error);
+    $("message").textContent="Login check error: "+error.message;
+    return false;
+  }
 }
 
+// FETCH GRN DATA
 async function fetchRecords(){
   $("message").textContent="Loading GRN data...";
   $("refreshBtn").disabled=true;
@@ -535,8 +556,12 @@ async function fetchRecords(){
     allRecords=records;
     updateStatusOptions();
     renderDashboard();
-    $("message").textContent="✓ Data loaded successfully: "+records.length+" item rows.";
+
+    $("message").textContent=
+      "Data loaded successfully: "+records.length+" item rows.";
+
   }catch(error){
+    console.error("DATA FETCH ERROR:",error);
     $("message").textContent="Database error: "+error.message;
   }finally{
     $("refreshBtn").disabled=false;
@@ -549,6 +574,7 @@ function updateStatusOptions(){
   const statuses=[...new Set(allRecords.map(r=>r.status).filter(Boolean))].sort();
 
   select.innerHTML='<option value="ALL">All Status</option>';
+
   statuses.forEach(s=>{
     const option=document.createElement("option");
     option.value=s;
@@ -561,20 +587,26 @@ function updateStatusOptions(){
 
 function aggregate(rows,key){
   const result={};
+
   rows.forEach(r=>{
     const name=r[key]||"Unknown";
     result[name]=(result[name]||0)+Number(r.total_amt||0);
   });
+
   return result;
 }
 
 function renderMonthly(rows){
+  if(typeof Chart==="undefined")return;
+
   const monthly={};
 
   rows.forEach(r=>{
     if(!r.grn_date)return;
+
     const d=new Date(r.grn_date);
     if(isNaN(d))return;
+
     const key=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0");
     monthly[key]=(monthly[key]||0)+Number(r.total_amt||0);
   });
@@ -587,7 +619,8 @@ function renderMonthly(rows){
     data:{
       labels:keys.map(k=>{
         const [y,m]=k.split("-");
-        return new Date(Number(y),Number(m)-1).toLocaleDateString("en-IN",{month:"short",year:"2-digit"});
+        return new Date(Number(y),Number(m)-1)
+          .toLocaleDateString("en-IN",{month:"short",year:"2-digit"});
       }),
       datasets:[{
         label:"Purchase Value",
@@ -610,13 +643,17 @@ function renderMonthly(rows){
 }
 
 function renderStatus(rows){
+  if(typeof Chart==="undefined")return;
+
   const counts={};
+
   rows.forEach(r=>{
     const s=r.status||"Unknown";
     counts[s]=(counts[s]||0)+1;
   });
 
   destroyChart("status");
+
   charts.status=new Chart($("statusChart"),{
     type:"doughnut",
     data:{
@@ -628,14 +665,19 @@ function renderStatus(rows){
       }]
     },
     options:{
-      maintainAspectRatio:false,cutout:"68%",
+      maintainAspectRatio:false,
+      cutout:"68%",
       plugins:{legend:{position:"bottom",labels:{boxWidth:9,padding:13}}}
     }
   });
 }
 
 function renderBarChart(id,values){
-  const entries=Object.entries(values).sort((a,b)=>b[1]-a[1]).slice(0,8);
+  if(typeof Chart==="undefined")return;
+
+  const entries=Object.entries(values)
+    .sort((a,b)=>b[1]-a[1]).slice(0,8);
+
   destroyChart(id);
 
   charts[id]=new Chart($(id+"Chart"),{
@@ -650,8 +692,12 @@ function renderBarChart(id,values){
       }]
     },
     options:{
-      indexAxis:"y",maintainAspectRatio:false,
-      plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>money(c.raw)}}},
+      indexAxis:"y",
+      maintainAspectRatio:false,
+      plugins:{
+        legend:{display:false},
+        tooltip:{callbacks:{label:c=>money(c.raw)}}
+      },
       scales:{
         x:{grid:{color:"#293750"},ticks:{callback:v=>"₹"+number(v)}},
         y:{grid:{display:false}}
@@ -662,9 +708,12 @@ function renderBarChart(id,values){
 
 function statusClass(status){
   const s=(status||"").toLowerCase();
+
   if(s==="approved")return "approved";
   if(s.includes("reject"))return "rejected";
-  if(s.includes("pending")||s.includes("verification")||s.includes("draft"))return "pending";
+  if(s.includes("pending")||s.includes("verification")||s.includes("draft"))
+    return "pending";
+
   return "";
 }
 
@@ -673,8 +722,10 @@ function renderTable(rows){
 
   visibleRows=rows.filter(r=>{
     const combined=[
-      r.grn_no,r.project_name,r.supplier_name,r.item_group,r.item_desc,r.status
+      r.grn_no,r.project_name,r.supplier_name,
+      r.item_group,r.item_desc,r.status
     ].join(" ").toLowerCase();
+
     return combined.includes(search);
   });
 
@@ -697,11 +748,13 @@ function renderTable(rows){
   `).join("");
 
   if(!display.length){
-    $("grnTable").innerHTML='<tr><td colspan="11" class="empty">No matching records found.</td></tr>';
+    $("grnTable").innerHTML=
+      '<tr><td colspan="11" class="empty">No matching records found.</td></tr>';
   }
 
   $("recordInfo").textContent=visibleRows.length+" matching records";
-  $("tableCount").textContent="Showing "+display.length+" of "+visibleRows.length+" matching rows";
+  $("tableCount").textContent=
+    "Showing "+display.length+" of "+visibleRows.length+" matching rows";
 }
 
 function renderDashboard(){
@@ -710,7 +763,10 @@ function renderDashboard(){
   const rows=allRecords.filter(r=>status==="ALL"||r.status===status);
   const grns=new Set(rows.map(r=>r.grn_no).filter(Boolean));
   const total=rows.reduce((sum,r)=>sum+Number(r.total_amt||0),0);
-  const pending=rows.filter(r=>(r.status||"").trim().toLowerCase()!=="approved").length;
+
+  const pending=rows.filter(r=>
+    (r.status||"").trim().toLowerCase()!=="approved"
+  ).length;
 
   $("totalGrns").textContent=number(grns.size);
   $("totalAmount").textContent=money(total);
@@ -747,32 +803,49 @@ function exportCSV(){
   const blob=new Blob(["\uFEFF"+csv],{type:"text/csv;charset=utf-8"});
   const url=URL.createObjectURL(blob);
   const a=document.createElement("a");
+
   a.href=url;
   a.download="NS_ARCUS_GRN_Report.csv";
   a.click();
+
   URL.revokeObjectURL(url);
 }
 
 async function logout(){
   await db.auth.signOut();
-  location.href="login.html";
+  window.location.replace("login.html");
 }
 
 $("applyBtn").addEventListener("click",fetchRecords);
 $("refreshBtn").addEventListener("click",fetchRecords);
+
 $("statusFilter").addEventListener("change",renderDashboard);
+
 $("searchInput").addEventListener("input",()=>{
-  renderTable(allRecords.filter(r=>$("statusFilter").value==="ALL"||r.status===$("statusFilter").value));
+  renderTable(
+    allRecords.filter(r=>
+      $("statusFilter").value==="ALL"||
+      r.status===$("statusFilter").value
+    )
+  );
 });
+
 $("exportBtn").addEventListener("click",exportCSV);
 $("logoutBtn").addEventListener("click",logout);
-$("logoutSide").addEventListener("click",e=>{e.preventDefault();logout();});
+
+$("logoutSide").addEventListener("click",e=>{
+  e.preventDefault();
+  logout();
+});
 
 chartDefaults();
 
 (async function start(){
   const allowed=await checkLogin();
-  if(allowed)await fetchRecords();
+
+  if(allowed){
+    await fetchRecords();
+  }
 })();
 </script>
 </body>
