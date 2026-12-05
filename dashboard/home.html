@@ -4,58 +4,267 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>NSARCUS | GRN Dashboard</title>
+<title>NS ARCUS | Business Intelligence</title>
+
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 
 <style>
+:root{
+  --bg:#0b1220;
+  --sidebar:#101a2d;
+  --card:#151f33;
+  --card2:#1b2941;
+  --border:#293750;
+  --text:#f1f5f9;
+  --muted:#94a3b8;
+  --blue:#38bdf8;
+  --green:#34d399;
+  --purple:#a78bfa;
+  --orange:#fb923c;
+  --red:#fb7185;
+}
 *{box-sizing:border-box}
-body{margin:0;background:#f3f6fa;color:#172033;font-family:Arial,sans-serif}
-header{background:#102b50;color:white;padding:20px 4%;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px}
-header h2{margin:0;font-size:21px}
-header p{margin:6px 0 0;color:#cbd5e1;font-size:13px}
-button{border:0;border-radius:7px;padding:11px 16px;cursor:pointer;background:#174ea6;color:white}
-main{max-width:1400px;margin:25px auto;padding:0 20px}
-.filters,.panel,.kpi{background:white;border:1px solid #e2e8f0;border-radius:11px;padding:17px}
-.filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px;margin-bottom:20px}
-label{font-size:12px;color:#64748b;display:block;margin-bottom:7px}
-input,select{width:100%;padding:11px;border:1px solid #cbd5e1;border-radius:7px;background:white}
-.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px;margin-bottom:20px}
-.kpi p{color:#64748b;font-size:13px;margin:0 0 12px}
-.kpi h2{font-size:25px;margin:0;overflow-wrap:anywhere}
-.panel{margin-bottom:20px;overflow:hidden}
-.panel h3{font-size:16px;margin:0 0 16px}
-.charts{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:20px}
-.barrow{margin:12px 0}
-.barlabel{display:flex;justify-content:space-between;gap:10px;font-size:12px;margin-bottom:5px}
-.barbg{background:#e8edf5;height:9px;border-radius:10px;overflow:hidden}
-.bar{height:100%;background:#2865b0;border-radius:10px}
-.tablewrap{overflow-x:auto}
-table{border-collapse:collapse;width:100%;font-size:12px;white-space:nowrap}
-th,td{padding:11px;border-bottom:1px solid #e8edf5;text-align:left}
-th{background:#f7f9fc;color:#475569;position:sticky;top:0}
-.status{padding:5px 8px;border-radius:5px;background:#eef2ff;color:#334e91}
-#message{padding:12px;background:#fff;border-radius:8px;margin-bottom:15px;color:#475569}
-.small{font-size:12px;color:#64748b}
-@media(max-width:700px){.charts{grid-template-columns:1fr}main{padding:0 12px}header{padding:17px}}
+body{
+  margin:0;background:var(--bg);color:var(--text);
+  font-family:Inter,Arial,sans-serif;
+}
+button,input,select{font:inherit}
+button{cursor:pointer}
+.layout{display:flex;min-height:100vh}
+.sidebar{
+  width:245px;flex-shrink:0;background:var(--sidebar);
+  border-right:1px solid var(--border);padding:25px 17px;
+  position:fixed;inset:0 auto 0 0;z-index:10;
+}
+.brand{display:flex;align-items:center;gap:12px;margin-bottom:38px;padding:0 8px}
+.brand-icon{
+  width:42px;height:42px;border-radius:12px;
+  display:grid;place-items:center;background:linear-gradient(135deg,#0ea5e9,#6366f1);
+  font-weight:900;font-size:17px;
+}
+.brand h2{font-size:16px;margin:0;letter-spacing:1px}
+.brand p{font-size:10px;color:var(--muted);margin:5px 0 0;letter-spacing:2px}
+.nav-label{font-size:10px;color:#64748b;letter-spacing:2px;padding:0 12px;margin:24px 0 10px}
+.nav-link{
+  display:flex;align-items:center;gap:12px;padding:12px;
+  border-radius:9px;color:var(--muted);font-size:13px;
+  margin-bottom:5px;text-decoration:none;
+}
+.nav-link.active,.nav-link:hover{background:#1e3452;color:#7dd3fc}
+.nav-icon{width:20px;text-align:center;font-size:16px}
+.sidebar-bottom{
+  position:absolute;bottom:22px;left:17px;right:17px;
+  padding:14px;border:1px solid var(--border);border-radius:12px;
+  font-size:11px;color:var(--muted);line-height:1.7;
+}
+.main{margin-left:245px;width:calc(100% - 245px);min-width:0}
+.topbar{
+  height:76px;padding:0 30px;border-bottom:1px solid var(--border);
+  display:flex;align-items:center;justify-content:space-between;gap:15px;
+  background:#0d1728;
+}
+.top-title h1{font-size:19px;margin:0}
+.top-title p{font-size:11px;color:var(--muted);margin:5px 0 0}
+.top-actions{display:flex;align-items:center;gap:10px}
+.user-pill{
+  padding:9px 13px;border:1px solid var(--border);border-radius:9px;
+  color:#cbd5e1;font-size:11px;
+}
+.btn{
+  border:0;border-radius:8px;padding:10px 14px;
+  color:white;background:#2563eb;font-size:12px;font-weight:600;
+}
+.btn:hover{filter:brightness(1.15)}
+.btn.secondary{background:#263750}
+.btn.danger{background:#9f2947}
+.content{padding:27px 30px;max-width:1800px;margin:auto}
+.welcome{
+  display:flex;justify-content:space-between;align-items:center;
+  gap:15px;margin-bottom:23px;flex-wrap:wrap;
+}
+.welcome h2{font-size:20px;margin:0}
+.welcome p{font-size:12px;color:var(--muted);margin:7px 0 0}
+.live{font-size:11px;color:#6ee7b7}
+.live:before{content:"●";margin-right:7px}
+.message{
+  padding:12px 15px;border:1px solid var(--border);
+  border-radius:9px;background:#142239;color:#cbd5e1;
+  font-size:12px;margin-bottom:18px;
+}
+.filters{
+  display:grid;grid-template-columns:repeat(4,minmax(130px,1fr)) auto;
+  gap:12px;background:var(--card);padding:17px;
+  border:1px solid var(--border);border-radius:13px;margin-bottom:20px;
+}
+label{display:block;font-size:10px;color:var(--muted);margin-bottom:7px}
+input,select{
+  width:100%;min-width:0;padding:11px 10px;
+  border:1px solid #34445e;border-radius:8px;
+  background:#0e192b;color:var(--text);outline:none;font-size:12px;
+}
+input:focus,select:focus{border-color:var(--blue)}
+.filter-action{display:flex;align-items:end}
+.kpis{
+  display:grid;grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:15px;margin-bottom:20px;
+}
+.kpi{
+  position:relative;overflow:hidden;padding:19px;
+  border:1px solid var(--border);border-radius:13px;background:var(--card);
+}
+.kpi:after{
+  content:"";position:absolute;width:95px;height:95px;
+  border-radius:50%;right:-30px;top:-36px;background:var(--glow);
+  opacity:.12;
+}
+.kpi-head{display:flex;justify-content:space-between;align-items:center}
+.kpi-label{font-size:11px;color:var(--muted)}
+.kpi-icon{
+  width:34px;height:34px;border-radius:10px;
+  display:grid;place-items:center;background:var(--glow);
+  color:white;font-size:16px;
+}
+.kpi h2{font-size:25px;margin:16px 0 5px;overflow-wrap:anywhere}
+.kpi small{font-size:10px;color:var(--muted)}
+.blue{--glow:#0284c7}
+.green{--glow:#059669}
+.purple{--glow:#7c3aed}
+.orange{--glow:#ea580c}
+.red{--glow:#e11d48}
+.chart-grid{
+  display:grid;grid-template-columns:1.5fr 1fr;
+  gap:16px;margin-bottom:17px;
+}
+.chart-grid.equal{grid-template-columns:1fr 1fr}
+.panel{
+  min-width:0;background:var(--card);border:1px solid var(--border);
+  border-radius:13px;padding:19px;
+}
+.panel-head{
+  display:flex;justify-content:space-between;align-items:center;
+  gap:10px;margin-bottom:18px;
+}
+.panel-head h3{font-size:13px;margin:0}
+.panel-head span{font-size:10px;color:var(--muted)}
+.chart-box{height:265px;position:relative}
+.chart-box.small{height:245px}
+.table-panel{padding:0;overflow:hidden}
+.table-head{
+  padding:19px;display:flex;justify-content:space-between;
+  align-items:center;gap:12px;flex-wrap:wrap;
+}
+.table-head h3{font-size:14px;margin:0}
+.table-actions{display:flex;gap:9px;flex-wrap:wrap}
+.table-actions input{width:220px}
+.tablewrap{overflow:auto;max-height:560px}
+table{width:100%;border-collapse:collapse;white-space:nowrap;font-size:11px}
+th{
+  position:sticky;top:0;background:#1d2a40;color:#a8bad1;
+  text-align:left;padding:13px 12px;font-weight:600;z-index:2;
+}
+td{padding:12px;border-bottom:1px solid #26354b;color:#d5deeb}
+tbody tr:hover{background:#1b2b43}
+.status{
+  display:inline-block;padding:5px 9px;border-radius:20px;
+  background:#263750;color:#cbd5e1;font-size:10px;
+}
+.status.approved{background:#064e3b;color:#6ee7b7}
+.status.pending{background:#713f12;color:#fcd34d}
+.status.rejected{background:#881337;color:#fda4af}
+.table-footer{
+  padding:13px 18px;display:flex;justify-content:space-between;
+  color:var(--muted);font-size:11px;gap:10px;flex-wrap:wrap;
+}
+.empty{text-align:center;padding:30px;color:var(--muted)}
+.footer{text-align:center;color:#64748b;font-size:10px;padding:25px}
+.mobile-menu{display:none}
+@media(max-width:1100px){
+ .kpis{grid-template-columns:repeat(2,1fr)}
+ .filters{grid-template-columns:repeat(2,1fr)}
+ .chart-grid,.chart-grid.equal{grid-template-columns:1fr 1fr}
+}
+@media(max-width:760px){
+ .sidebar{display:none}
+ .main{margin:0;width:100%}
+ .topbar{padding:0 15px;height:68px}
+ .top-title h1{font-size:15px}
+ .user-pill{display:none}
+ .content{padding:18px 13px}
+ .mobile-menu{display:block}
+ .filters{grid-template-columns:1fr 1fr}
+ .chart-grid,.chart-grid.equal{grid-template-columns:1fr}
+ .kpis{gap:9px}
+ .kpi{padding:14px}
+ .kpi h2{font-size:20px}
+ .table-actions input{width:100%}
+ .table-actions{width:100%}
+}
+@media(max-width:420px){
+ .filters{grid-template-columns:1fr}
+ .kpi h2{font-size:18px}
+}
 </style>
 </head>
 
 <body>
+<div class="layout">
 
-<header>
-  <div>
-    <h2>NSARCUS | Purchase & GRN Dashboard</h2>
-    <p id="userInfo">Checking login...</p>
+<aside class="sidebar">
+  <div class="brand">
+    <div class="brand-icon">NS</div>
+    <div>
+      <h2>NS ARCUS</h2>
+      <p>BUSINESS INTELLIGENCE</p>
+    </div>
   </div>
-  <button id="logoutBtn">Logout</button>
+
+  <div class="nav-label">WORKSPACE</div>
+  <a href="home.html" class="nav-link active"><span class="nav-icon">▦</span> Overview</a>
+  <a href="#analytics" class="nav-link"><span class="nav-icon">◫</span> Analytics</a>
+  <a href="#records" class="nav-link"><span class="nav-icon">▤</span> GRN Records</a>
+
+  <div class="nav-label">MANAGEMENT</div>
+  <a href="upload.html" class="nav-link" id="uploadLink"><span class="nav-icon">⇧</span> Upload GRN Data</a>
+
+  <div class="nav-label">ACCOUNT</div>
+  <a href="#" class="nav-link" id="logoutSide"><span class="nav-icon">↪</span> Logout</a>
+
+  <div class="sidebar-bottom">
+    <strong style="color:#e2e8f0">NS ARCUS REPORTING</strong><br>
+    GRN & Purchase Analytics<br>
+    <span style="color:#38bdf8">● Secure dashboard</span>
+  </div>
+</aside>
+
+<div class="main">
+<header class="topbar">
+  <div class="top-title">
+    <h1>GRN Analytics Dashboard</h1>
+    <p>Purchase Intelligence & Operational Overview</p>
+  </div>
+  <div class="top-actions">
+    <span class="user-pill" id="userInfo">Checking login...</span>
+    <button class="btn secondary" id="refreshBtn">↻ Refresh</button>
+    <button class="btn danger" id="logoutBtn">Logout</button>
+  </div>
 </header>
 
-<main>
-  <div id="message">Connecting to database...</div>
+<main class="content">
+
+  <section class="welcome">
+    <div>
+      <h2>Welcome to NS ARCUS Analytics</h2>
+      <p>Monitor GRN performance, purchase value and plant operations.</p>
+    </div>
+    <span class="live">LIVE DATABASE CONNECTION</span>
+  </section>
+
+  <div class="message" id="message">Connecting to database...</div>
 
   <section class="filters">
     <div>
-      <label>Plant Name</label>
+      <label>PLANT</label>
       <select id="plantFilter">
         <option value="ALL">All Plants</option>
         <option>NS ARCUS Surajpur Plant - 3110</option>
@@ -69,316 +278,405 @@ th{background:#f7f9fc;color:#475569;position:sticky;top:0}
         <option>NS ARCUS GGN 79 Plant - 1130</option>
       </select>
     </div>
-
     <div>
-      <label>GRN From Date</label>
+      <label>FROM DATE</label>
       <input type="date" id="fromDate">
     </div>
-
     <div>
-      <label>GRN To Date</label>
+      <label>TO DATE</label>
       <input type="date" id="toDate">
     </div>
-
     <div>
-      <label>GRN Status</label>
-      <select id="statusFilter">
-        <option value="ALL">All Status</option>
-      </select>
+      <label>GRN STATUS</label>
+      <select id="statusFilter"><option value="ALL">All Status</option></select>
     </div>
-
-    <div style="display:flex;align-items:end">
-      <button id="applyBtn" style="width:100%">Apply Filters</button>
+    <div class="filter-action">
+      <button class="btn" id="applyBtn" style="width:100%">Apply Filters</button>
     </div>
   </section>
 
   <section class="kpis">
-    <div class="kpi">
-      <p>Total GRNs</p>
+    <div class="kpi blue">
+      <div class="kpi-head"><span class="kpi-label">TOTAL GRNs</span><span class="kpi-icon">▤</span></div>
       <h2 id="totalGrns">0</h2>
+      <small>Distinct GRN numbers</small>
     </div>
-    <div class="kpi">
-      <p>Total Purchase Value</p>
+    <div class="kpi green">
+      <div class="kpi-head"><span class="kpi-label">PURCHASE VALUE</span><span class="kpi-icon">₹</span></div>
       <h2 id="totalAmount">₹0</h2>
+      <small>Total GRN item value</small>
     </div>
-    <div class="kpi">
-      <p>Total GRN Item Lines</p>
+    <div class="kpi purple">
+      <div class="kpi-head"><span class="kpi-label">GRN ITEM LINES</span><span class="kpi-icon">▦</span></div>
       <h2 id="totalLines">0</h2>
+      <small>Total item records</small>
     </div>
-    <div class="kpi">
-      <p>Pending Item Lines</p>
+    <div class="kpi orange">
+      <div class="kpi-head"><span class="kpi-label">PENDING ITEM LINES</span><span class="kpi-icon">◷</span></div>
       <h2 id="pendingLines">0</h2>
+      <small>Not yet approved</small>
     </div>
   </section>
 
-  <section class="charts">
-    <div class="panel">
-      <h3>Supplier-wise Purchase Value</h3>
-      <div id="supplierChart"></div>
+  <section id="analytics">
+    <div class="chart-grid">
+      <div class="panel">
+        <div class="panel-head">
+          <h3>Monthly Purchase Trend</h3>
+          <span>Purchase value by month</span>
+        </div>
+        <div class="chart-box"><canvas id="monthlyChart"></canvas></div>
+      </div>
+      <div class="panel">
+        <div class="panel-head">
+          <h3>GRN Status Distribution</h3>
+          <span>Item line status</span>
+        </div>
+        <div class="chart-box"><canvas id="statusChart"></canvas></div>
+      </div>
     </div>
-    <div class="panel">
-      <h3>Item Group-wise Purchase Value</h3>
-      <div id="itemChart"></div>
+
+    <div class="chart-grid equal">
+      <div class="panel">
+        <div class="panel-head">
+          <h3>Supplier-wise Purchase Value</h3>
+          <span>Top 8 suppliers</span>
+        </div>
+        <div class="chart-box small"><canvas id="supplierChart"></canvas></div>
+      </div>
+      <div class="panel">
+        <div class="panel-head">
+          <h3>Item Group-wise Purchase Value</h3>
+          <span>Top 8 item groups</span>
+        </div>
+        <div class="chart-box small"><canvas id="itemChart"></canvas></div>
+      </div>
     </div>
   </section>
 
-  <section class="panel">
-    <h3>GRN Records</h3>
-    <p class="small" id="recordInfo">Loading records...</p>
+  <section class="panel table-panel" id="records">
+    <div class="table-head">
+      <div>
+        <h3>GRN Transaction Details</h3>
+        <p style="font-size:10px;color:var(--muted);margin:6px 0 0" id="recordInfo">Loading records...</p>
+      </div>
+      <div class="table-actions">
+        <input id="searchInput" placeholder="Search GRN, supplier, item...">
+        <button class="btn secondary" id="exportBtn">↓ Export CSV</button>
+      </div>
+    </div>
+
     <div class="tablewrap">
       <table>
         <thead>
           <tr>
-            <th>GRN No</th>
-            <th>GRN Date</th>
-            <th>Plant</th>
-            <th>Supplier</th>
-            <th>Item Group</th>
-            <th>Item Description</th>
-            <th>Unit</th>
-            <th>Received Qty</th>
-            <th>PO Rate</th>
-            <th>Total Amount</th>
-            <th>Status</th>
+            <th>GRN NO</th><th>GRN DATE</th><th>PLANT</th>
+            <th>SUPPLIER</th><th>ITEM GROUP</th><th>ITEM DESCRIPTION</th>
+            <th>UNIT</th><th>RECEIVED QTY</th><th>PO RATE</th>
+            <th>TOTAL AMOUNT</th><th>STATUS</th>
           </tr>
         </thead>
-        <tbody id="grnTable"></tbody>
+        <tbody id="grnTable">
+          <tr><td colspan="11" class="empty">Loading...</td></tr>
+        </tbody>
       </table>
+    </div>
+    <div class="table-footer">
+      <span id="tableCount">0 records</span>
+      <span>Showing up to 200 latest rows</span>
     </div>
   </section>
 
-  <p class="small">NSARCUS Dashboard | GRN Purchase Report</p>
+  <div class="footer">NS ARCUS | PURCHASE & GRN BUSINESS INTELLIGENCE</div>
 </main>
+</div>
+</div>
 
 <script>
 const SUPABASE_URL = "https://afqppxphvdhhftskkewx.supabase.co";
-const SUPABASE_KEY = "sb_publishable_YpOi7bWHKRbu-KWbgXYUGQ_qfb05lK7";
+const SUPABASE_KEY = "sb_publishable_YpOi7bWHKRbu-KWbgUG_qfb05lK7";
 
 const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
 let allRecords = [];
 let currentProfile = null;
+let charts = {};
+let visibleRows = [];
 
 const $ = id => document.getElementById(id);
 
-function money(n) {
-  return new Intl.NumberFormat("en-IN", {
-    style:"currency", currency:"INR", maximumFractionDigits:2
-  }).format(n || 0);
+function money(n){
+  return new Intl.NumberFormat("en-IN",{
+    style:"currency",currency:"INR",maximumFractionDigits:0
+  }).format(Number(n)||0);
 }
 
-function number(n) {
-  return new Intl.NumberFormat("en-IN", {
-    maximumFractionDigits:2
-  }).format(n || 0);
+function number(n){
+  return new Intl.NumberFormat("en-IN",{maximumFractionDigits:2})
+    .format(Number(n)||0);
 }
 
-function escapeHTML(value) {
-  return String(value ?? "").replace(/[&<>"']/g, c => ({
-    "&":"&amp;", "<":"&lt;", ">":"&gt;",
-    '"':"&quot;", "'":"&#39;"
+function escapeHTML(value){
+  return String(value??"").replace(/[&<>"']/g,c=>({
+    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
   })[c]);
 }
 
-function displayDate(value) {
-  if (!value) return "-";
-  const d = new Date(value);
-  return isNaN(d) ? "-" : d.toLocaleDateString("en-IN");
+function displayDate(value){
+  if(!value)return "-";
+  const d=new Date(value);
+  return isNaN(d)?"-":d.toLocaleDateString("en-IN");
 }
 
-async function checkLogin() {
-  const {data:{user}, error} = await db.auth.getUser();
+function destroyChart(id){
+  if(charts[id]){charts[id].destroy();delete charts[id];}
+}
 
-  if (error || !user) {
-    location.href = "login.html";
+function chartDefaults(){
+  Chart.defaults.color="#94a3b8";
+  Chart.defaults.font.family="Arial";
+  Chart.defaults.font.size=10;
+}
+
+async function checkLogin(){
+  const {data:{user},error}=await db.auth.getUser();
+
+  if(error||!user){
+    location.href="login.html";
     return false;
   }
 
-  const {data:profile,error:profileError} = await db
+  const {data:profile,error:profileError}=await db
     .from("profiles")
     .select("role,assigned_plant,email")
     .eq("id",user.id)
     .single();
 
-  if (profileError || !profile) {
-    $("message").textContent = "Unable to verify your account permissions.";
+  if(profileError||!profile){
+    $("message").textContent="Unable to verify account permissions.";
     return false;
   }
 
-  currentProfile = profile;
+  currentProfile=profile;
+  $("userInfo").textContent=user.email+" | "+profile.role.toUpperCase();
 
-  $("userInfo").textContent =
-    user.email + " | Role: " + profile.role;
-
-  const isViewer = profile.role === "viewer";
-
-  if (isViewer) {
-    if (!profile.assigned_plant) {
-      $("message").textContent = "No plant assigned to this Viewer account.";
+  if(profile.role==="viewer"){
+    if(!profile.assigned_plant){
+      $("message").textContent="No plant assigned to this Viewer account.";
       return false;
     }
-
-    $("plantFilter").value = profile.assigned_plant;
-    $("plantFilter").disabled = true;
+    $("plantFilter").value=profile.assigned_plant;
+    $("plantFilter").disabled=true;
   }
 
-  if (!["admin","manager","director","viewer"].includes(profile.role)) {
-    $("message").textContent = "Access denied.";
+  if(!["admin","manager","director","viewer"].includes(profile.role)){
+    $("message").textContent="Access denied.";
     return false;
+  }
+
+  // Upload page is only available to Admin.
+  if(profile.role!=="admin"){
+    $("uploadLink").style.display="none";
   }
 
   return true;
 }
 
-async function fetchRecords() {
-  $("message").textContent = "Loading GRN data...";
+async function fetchRecords(){
+  $("message").textContent="Loading GRN data...";
+  $("refreshBtn").disabled=true;
 
-  const plant = $("plantFilter").value;
-  const from = $("fromDate").value;
-  const to = $("toDate").value;
+  const plant=$("plantFilter").value;
+  const from=$("fromDate").value;
+  const to=$("toDate").value;
 
-  if (from && to && from > to) {
-    $("message").textContent = "From Date cannot be later than To Date.";
+  if(from&&to&&from>to){
+    $("message").textContent="From Date cannot be later than To Date.";
+    $("refreshBtn").disabled=false;
     return;
   }
 
-  let records = [];
-  const pageSize = 1000;
+  let records=[];
+  const pageSize=1000;
 
-  try {
-    for (let offset = 0; ; offset += pageSize) {
-      let query = db
-        .from("grn_records")
+  try{
+    for(let offset=0;;offset+=pageSize){
+      let query=db.from("grn_records")
         .select("grn_no,grn_date,project_name,supplier_name,item_group,item_desc,unit,received_qty,po_rate,total_amt,status")
-        .order("grn_date", {ascending:false})
-        .order("grn_no", {ascending:true})
-        .range(offset, offset + pageSize - 1);
+        .order("grn_date",{ascending:false})
+        .order("grn_no",{ascending:true})
+        .range(offset,offset+pageSize-1);
 
-      if (plant !== "ALL") {
-        query = query.eq("project_name", plant);
-      }
+      if(plant!=="ALL")query=query.eq("project_name",plant);
+      if(from)query=query.gte("grn_date",from+"T00:00:00");
 
-      if (from) {
-        query = query.gte("grn_date", from + "T00:00:00");
-      }
-
-      if (to) {
-        const next = new Date(to + "T00:00:00");
-        next.setDate(next.getDate() + 1);
-        const nextDay = next.getFullYear() + "-" +
-          String(next.getMonth()+1).padStart(2,"0") + "-" +
+      if(to){
+        const next=new Date(to+"T00:00:00");
+        next.setDate(next.getDate()+1);
+        const nextDay=next.getFullYear()+"-"+
+          String(next.getMonth()+1).padStart(2,"0")+"-"+
           String(next.getDate()).padStart(2,"0");
-        query = query.lt("grn_date", nextDay + "T00:00:00");
+        query=query.lt("grn_date",nextDay+"T00:00:00");
       }
 
-      const {data,error} = await query;
+      const {data,error}=await query;
+      if(error)throw error;
 
-      if (error) throw error;
-
-      records = records.concat(data || []);
-
-      if (!data || data.length < pageSize) break;
+      records=records.concat(data||[]);
+      if(!data||data.length<pageSize)break;
     }
 
-    allRecords = records;
+    allRecords=records;
     updateStatusOptions();
     renderDashboard();
-
-    $("message").textContent =
-      "Data loaded successfully: " + records.length + " item rows.";
-  } catch (error) {
-    $("message").textContent = "Database error: " + error.message;
+    $("message").textContent="✓ Data loaded successfully: "+records.length+" item rows.";
+  }catch(error){
+    $("message").textContent="Database error: "+error.message;
+  }finally{
+    $("refreshBtn").disabled=false;
   }
 }
 
-function updateStatusOptions() {
-  const select = $("statusFilter");
-  const oldValue = select.value;
+function updateStatusOptions(){
+  const select=$("statusFilter");
+  const oldValue=select.value;
+  const statuses=[...new Set(allRecords.map(r=>r.status).filter(Boolean))].sort();
 
-  const statuses = [...new Set(
-    allRecords.map(r => r.status).filter(Boolean)
-  )].sort();
-
-  select.innerHTML = '<option value="ALL">All Status</option>';
-
-  statuses.forEach(s => {
-    const option = document.createElement("option");
-    option.value = s;
-    option.textContent = s;
+  select.innerHTML='<option value="ALL">All Status</option>';
+  statuses.forEach(s=>{
+    const option=document.createElement("option");
+    option.value=s;
+    option.textContent=s;
     select.appendChild(option);
   });
 
-  select.value = statuses.includes(oldValue) ? oldValue : "ALL";
+  select.value=statuses.includes(oldValue)?oldValue:"ALL";
 }
 
-function renderBars(target, data) {
-  const entries = Object.entries(data)
-    .sort((a,b) => b[1] - a[1])
-    .slice(0,8);
-
-  if (!entries.length) {
-    $(target).innerHTML = '<p class="small">No records found.</p>';
-    return;
-  }
-
-  const max = Math.max(...entries.map(x => x[1]),1);
-
-  $(target).innerHTML = entries.map(([name,value]) => `
-    <div class="barrow">
-      <div class="barlabel">
-        <span>${escapeHTML(name)}</span>
-        <strong>${money(value)}</strong>
-      </div>
-      <div class="barbg">
-        <div class="bar" style="width:${value/max*100}%"></div>
-      </div>
-    </div>
-  `).join("");
+function aggregate(rows,key){
+  const result={};
+  rows.forEach(r=>{
+    const name=r[key]||"Unknown";
+    result[name]=(result[name]||0)+Number(r.total_amt||0);
+  });
+  return result;
 }
 
-function renderDashboard() {
-  const status = $("statusFilter").value;
+function renderMonthly(rows){
+  const monthly={};
 
-  const rows = allRecords.filter(r =>
-    status === "ALL" || r.status === status
-  );
-
-  const grns = new Set(rows.map(r => r.grn_no).filter(Boolean));
-
-  const total = rows.reduce(
-    (sum,r) => sum + Number(r.total_amt || 0),0
-  );
-
-  const pending = rows.filter(r =>
-    (r.status || "").trim().toLowerCase() !== "approved"
-  ).length;
-
-  $("totalGrns").textContent = number(grns.size);
-  $("totalAmount").textContent = money(total);
-  $("totalLines").textContent = number(rows.length);
-  $("pendingLines").textContent = number(pending);
-
-  const suppliers = {};
-  const groups = {};
-
-  rows.forEach(r => {
-    const amount = Number(r.total_amt || 0);
-    const supplier = r.supplier_name || "Unknown";
-    const group = r.item_group || "Unknown";
-
-    suppliers[supplier] = (suppliers[supplier] || 0) + amount;
-    groups[group] = (groups[group] || 0) + amount;
+  rows.forEach(r=>{
+    if(!r.grn_date)return;
+    const d=new Date(r.grn_date);
+    if(isNaN(d))return;
+    const key=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0");
+    monthly[key]=(monthly[key]||0)+Number(r.total_amt||0);
   });
 
-  renderBars("supplierChart",suppliers);
-  renderBars("itemChart",groups);
+  const keys=Object.keys(monthly).sort();
+  destroyChart("monthly");
 
-  $("recordInfo").textContent =
-    rows.length + " item rows found. Showing maximum 200 latest rows.";
+  charts.monthly=new Chart($("monthlyChart"),{
+    type:"line",
+    data:{
+      labels:keys.map(k=>{
+        const [y,m]=k.split("-");
+        return new Date(Number(y),Number(m)-1).toLocaleDateString("en-IN",{month:"short",year:"2-digit"});
+      }),
+      datasets:[{
+        label:"Purchase Value",
+        data:keys.map(k=>monthly[k]),
+        borderColor:"#38bdf8",
+        backgroundColor:"rgba(56,189,248,.15)",
+        fill:true,tension:.35,
+        pointRadius:3,pointBackgroundColor:"#38bdf8"
+      }]
+    },
+    options:{
+      maintainAspectRatio:false,
+      plugins:{legend:{display:false}},
+      scales:{
+        x:{grid:{display:false}},
+        y:{grid:{color:"#293750"},ticks:{callback:v=>"₹"+number(v)}}
+      }
+    }
+  });
+}
 
-  $("grnTable").innerHTML = rows.slice(0,200).map(r => `
+function renderStatus(rows){
+  const counts={};
+  rows.forEach(r=>{
+    const s=r.status||"Unknown";
+    counts[s]=(counts[s]||0)+1;
+  });
+
+  destroyChart("status");
+  charts.status=new Chart($("statusChart"),{
+    type:"doughnut",
+    data:{
+      labels:Object.keys(counts),
+      datasets:[{
+        data:Object.values(counts),
+        backgroundColor:["#34d399","#38bdf8","#a78bfa","#fb923c","#fb7185","#64748b"],
+        borderColor:"#151f33",borderWidth:4
+      }]
+    },
+    options:{
+      maintainAspectRatio:false,cutout:"68%",
+      plugins:{legend:{position:"bottom",labels:{boxWidth:9,padding:13}}}
+    }
+  });
+}
+
+function renderBarChart(id,values){
+  const entries=Object.entries(values).sort((a,b)=>b[1]-a[1]).slice(0,8);
+  destroyChart(id);
+
+  charts[id]=new Chart($(id+"Chart"),{
+    type:"bar",
+    data:{
+      labels:entries.map(x=>x[0].length>24?x[0].slice(0,24)+"…":x[0]),
+      datasets:[{
+        data:entries.map(x=>x[1]),
+        backgroundColor:["#38bdf8","#34d399","#a78bfa","#fb923c","#f472b6","#2dd4bf","#818cf8","#facc15"],
+        borderRadius:6,
+        barThickness:17
+      }]
+    },
+    options:{
+      indexAxis:"y",maintainAspectRatio:false,
+      plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>money(c.raw)}}},
+      scales:{
+        x:{grid:{color:"#293750"},ticks:{callback:v=>"₹"+number(v)}},
+        y:{grid:{display:false}}
+      }
+    }
+  });
+}
+
+function statusClass(status){
+  const s=(status||"").toLowerCase();
+  if(s==="approved")return "approved";
+  if(s.includes("reject"))return "rejected";
+  if(s.includes("pending")||s.includes("verification")||s.includes("draft"))return "pending";
+  return "";
+}
+
+function renderTable(rows){
+  const search=$("searchInput").value.trim().toLowerCase();
+
+  visibleRows=rows.filter(r=>{
+    const combined=[
+      r.grn_no,r.project_name,r.supplier_name,r.item_group,r.item_desc,r.status
+    ].join(" ").toLowerCase();
+    return combined.includes(search);
+  });
+
+  const display=visibleRows.slice(0,200);
+
+  $("grnTable").innerHTML=display.map(r=>`
     <tr>
-      <td>${escapeHTML(r.grn_no)}</td>
+      <td><strong>${escapeHTML(r.grn_no)}</strong></td>
       <td>${displayDate(r.grn_date)}</td>
       <td>${escapeHTML(r.project_name)}</td>
       <td>${escapeHTML(r.supplier_name)}</td>
@@ -387,32 +685,88 @@ function renderDashboard() {
       <td>${escapeHTML(r.unit)}</td>
       <td>${number(r.received_qty)}</td>
       <td>${money(r.po_rate)}</td>
-      <td>${money(r.total_amt)}</td>
-      <td><span class="status">${escapeHTML(r.status)}</span></td>
+      <td><strong>${money(r.total_amt)}</strong></td>
+      <td><span class="status ${statusClass(r.status)}">${escapeHTML(r.status)}</span></td>
     </tr>
   `).join("");
 
-  if (!rows.length) {
-    $("grnTable").innerHTML =
-      '<tr><td colspan="11">No GRN records found.</td></tr>';
+  if(!display.length){
+    $("grnTable").innerHTML='<tr><td colspan="11" class="empty">No matching records found.</td></tr>';
   }
+
+  $("recordInfo").textContent=visibleRows.length+" matching records";
+  $("tableCount").textContent="Showing "+display.length+" of "+visibleRows.length+" matching rows";
+}
+
+function renderDashboard(){
+  const status=$("statusFilter").value;
+
+  const rows=allRecords.filter(r=>status==="ALL"||r.status===status);
+  const grns=new Set(rows.map(r=>r.grn_no).filter(Boolean));
+  const total=rows.reduce((sum,r)=>sum+Number(r.total_amt||0),0);
+  const pending=rows.filter(r=>(r.status||"").trim().toLowerCase()!=="approved").length;
+
+  $("totalGrns").textContent=number(grns.size);
+  $("totalAmount").textContent=money(total);
+  $("totalLines").textContent=number(rows.length);
+  $("pendingLines").textContent=number(pending);
+
+  renderMonthly(rows);
+  renderStatus(rows);
+  renderBarChart("supplier",aggregate(rows,"supplier_name"));
+  renderBarChart("item",aggregate(rows,"item_group"));
+  renderTable(rows);
+}
+
+function exportCSV(){
+  if(!visibleRows.length){
+    alert("No records available to export.");
+    return;
+  }
+
+  const headers=[
+    "GRN No","GRN Date","Plant","Supplier","Item Group",
+    "Item Description","Unit","Received Qty","PO Rate","Total Amount","Status"
+  ];
+
+  const keys=[
+    "grn_no","grn_date","project_name","supplier_name","item_group",
+    "item_desc","unit","received_qty","po_rate","total_amt","status"
+  ];
+
+  const csv=[headers,...visibleRows.map(r=>keys.map(k=>r[k]??""))]
+    .map(row=>row.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(","))
+    .join("\r\n");
+
+  const blob=new Blob(["\uFEFF"+csv],{type:"text/csv;charset=utf-8"});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement("a");
+  a.href=url;
+  a.download="NS_ARCUS_GRN_Report.csv";
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+async function logout(){
+  await db.auth.signOut();
+  location.href="login.html";
 }
 
 $("applyBtn").addEventListener("click",fetchRecords);
-
+$("refreshBtn").addEventListener("click",fetchRecords);
 $("statusFilter").addEventListener("change",renderDashboard);
-
-$("logoutBtn").addEventListener("click",async () => {
-  await db.auth.signOut();
-  location.href = "login.html";
+$("searchInput").addEventListener("input",()=>{
+  renderTable(allRecords.filter(r=>$("statusFilter").value==="ALL"||r.status===$("statusFilter").value));
 });
+$("exportBtn").addEventListener("click",exportCSV);
+$("logoutBtn").addEventListener("click",logout);
+$("logoutSide").addEventListener("click",e=>{e.preventDefault();logout();});
 
-(async function start() {
-  const allowed = await checkLogin();
+chartDefaults();
 
-  if (allowed) {
-    await fetchRecords();
-  }
+(async function start(){
+  const allowed=await checkLogin();
+  if(allowed)await fetchRecords();
 })();
 </script>
 </body>
