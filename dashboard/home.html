@@ -4,208 +4,416 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>NSARCUS | RMC Dashboard</title>
-
+<title>NSARCUS | GRN Dashboard</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <style>
-* { box-sizing: border-box; }
-
-body {
-  margin: 0;
-  font-family: Arial, sans-serif;
-  background: #f1f5f9;
-  color: #172554;
-}
-
-header {
-  background: #142c50;
-  color: white;
-  padding: 22px 5%;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 15px;
-}
-
-header h2 { margin: 0; }
-
-button {
-  cursor: pointer;
-  border: 0;
-  border-radius: 7px;
-  padding: 11px 17px;
-  font-weight: bold;
-}
-
-.logout {
-  background: #dc2626;
-  color: white;
-}
-
-main {
-  max-width: 1200px;
-  margin: auto;
-  padding: 30px 20px;
-}
-
-.welcome {
-  margin-bottom: 25px;
-}
-
-.cards {
-  display: grid;
-  grid-template-columns: repeat(auto-fit,minmax(210px,1fr));
-  gap: 18px;
-}
-
-.card {
-  background: white;
-  padding: 24px;
-  border-radius: 12px;
-  box-shadow: 0 2px 10px #0000000a;
-}
-
-.card p {
-  color: #64748b;
-  margin: 0;
-}
-
-.card h2 {
-  font-size: 27px;
-  margin-bottom: 0;
-}
-
-.panel {
-  background: white;
-  padding: 25px;
-  margin-top: 25px;
-  border-radius: 12px;
-}
-
-.status {
-  color: #15803d;
-  font-weight: bold;
-}
-
-footer {
-  text-align: center;
-  color: #64748b;
-  padding: 30px;
-}
+*{box-sizing:border-box}
+body{margin:0;background:#f3f6fa;color:#172033;font-family:Arial,sans-serif}
+header{background:#102b50;color:white;padding:20px 4%;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px}
+header h2{margin:0;font-size:21px}
+header p{margin:6px 0 0;color:#cbd5e1;font-size:13px}
+button{border:0;border-radius:7px;padding:11px 16px;cursor:pointer;background:#174ea6;color:white}
+main{max-width:1400px;margin:25px auto;padding:0 20px}
+.filters,.panel,.kpi{background:white;border:1px solid #e2e8f0;border-radius:11px;padding:17px}
+.filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px;margin-bottom:20px}
+label{font-size:12px;color:#64748b;display:block;margin-bottom:7px}
+input,select{width:100%;padding:11px;border:1px solid #cbd5e1;border-radius:7px;background:white}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px;margin-bottom:20px}
+.kpi p{color:#64748b;font-size:13px;margin:0 0 12px}
+.kpi h2{font-size:25px;margin:0;overflow-wrap:anywhere}
+.panel{margin-bottom:20px;overflow:hidden}
+.panel h3{font-size:16px;margin:0 0 16px}
+.charts{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:20px}
+.barrow{margin:12px 0}
+.barlabel{display:flex;justify-content:space-between;gap:10px;font-size:12px;margin-bottom:5px}
+.barbg{background:#e8edf5;height:9px;border-radius:10px;overflow:hidden}
+.bar{height:100%;background:#2865b0;border-radius:10px}
+.tablewrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:12px;white-space:nowrap}
+th,td{padding:11px;border-bottom:1px solid #e8edf5;text-align:left}
+th{background:#f7f9fc;color:#475569;position:sticky;top:0}
+.status{padding:5px 8px;border-radius:5px;background:#eef2ff;color:#334e91}
+#message{padding:12px;background:#fff;border-radius:8px;margin-bottom:15px;color:#475569}
+.small{font-size:12px;color:#64748b}
+@media(max-width:700px){.charts{grid-template-columns:1fr}main{padding:0 12px}header{padding:17px}}
 </style>
 </head>
 
 <body>
 
 <header>
-  <h2>NSARCUS DASHBOARD</h2>
-  <button class="logout" id="logout">Logout</button>
+  <div>
+    <h2>NSARCUS | Purchase & GRN Dashboard</h2>
+    <p id="userInfo">Checking login...</p>
+  </div>
+  <button id="logoutBtn">Logout</button>
 </header>
 
 <main>
+  <div id="message">Connecting to database...</div>
 
-  <div class="welcome">
-    <h1>RMC Business Dashboard</h1>
-    <p id="userEmail">Verifying account...</p>
-    <p id="userRole"></p>
-  </div>
-
-  <div class="cards">
-
-    <div class="card">
-      <p>Total Purchase</p>
-      <h2>₹0</h2>
+  <section class="filters">
+    <div>
+      <label>Plant Name</label>
+      <select id="plantFilter">
+        <option value="ALL">All Plants</option>
+        <option>NS ARCUS Surajpur Plant - 3110</option>
+        <option>NS ARCUS GGN 111 Plant - 1120</option>
+        <option>MRPL WILTON Plant - 1330</option>
+        <option>NS ARCUS Aklimpur Plant - 1100</option>
+        <option>NS ARCUS Sohna 02 Plant - 1140</option>
+        <option>Avani Signature Floors</option>
+        <option>AF Site Project Office - 8010</option>
+        <option>GGL Plant - 3320</option>
+        <option>NS ARCUS GGN 79 Plant - 1130</option>
+      </select>
     </div>
 
-    <div class="card">
-      <p>Total Production</p>
-      <h2>0 m³</h2>
+    <div>
+      <label>GRN From Date</label>
+      <input type="date" id="fromDate">
     </div>
 
-    <div class="card">
-      <p>Active Plants</p>
-      <h2>0</h2>
+    <div>
+      <label>GRN To Date</label>
+      <input type="date" id="toDate">
     </div>
 
-    <div class="card">
-      <p>Transactions</p>
-      <h2>0</h2>
+    <div>
+      <label>GRN Status</label>
+      <select id="statusFilter">
+        <option value="ALL">All Status</option>
+      </select>
     </div>
 
-  </div>
+    <div style="display:flex;align-items:end">
+      <button id="applyBtn" style="width:100%">Apply Filters</button>
+    </div>
+  </section>
 
-  <div class="panel">
-    <h2>System Status</h2>
-    <p class="status">✓ Supabase connection configured</p>
-    <p>✓ Employee authentication configured</p>
-    <p>✓ Dashboard homepage created</p>
-    <p>Excel upload: Coming in next development stage</p>
-  </div>
+  <section class="kpis">
+    <div class="kpi">
+      <p>Total GRNs</p>
+      <h2 id="totalGrns">0</h2>
+    </div>
+    <div class="kpi">
+      <p>Total Purchase Value</p>
+      <h2 id="totalAmount">₹0</h2>
+    </div>
+    <div class="kpi">
+      <p>Total GRN Item Lines</p>
+      <h2 id="totalLines">0</h2>
+    </div>
+    <div class="kpi">
+      <p>Pending Item Lines</p>
+      <h2 id="pendingLines">0</h2>
+    </div>
+  </section>
 
-  <div class="panel">
-    <h2>RMC Analytics</h2>
-    <p>Your purchase and production reports will appear here after Excel integration.</p>
-  </div>
+  <section class="charts">
+    <div class="panel">
+      <h3>Supplier-wise Purchase Value</h3>
+      <div id="supplierChart"></div>
+    </div>
+    <div class="panel">
+      <h3>Item Group-wise Purchase Value</h3>
+      <div id="itemChart"></div>
+    </div>
+  </section>
 
+  <section class="panel">
+    <h3>GRN Records</h3>
+    <p class="small" id="recordInfo">Loading records...</p>
+    <div class="tablewrap">
+      <table>
+        <thead>
+          <tr>
+            <th>GRN No</th>
+            <th>GRN Date</th>
+            <th>Plant</th>
+            <th>Supplier</th>
+            <th>Item Group</th>
+            <th>Item Description</th>
+            <th>Unit</th>
+            <th>Received Qty</th>
+            <th>PO Rate</th>
+            <th>Total Amount</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody id="grnTable"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <p class="small">NSARCUS Dashboard | GRN Purchase Report</p>
 </main>
 
-<footer>
-  NSARCUS Business Intelligence Portal
-</footer>
-
 <script>
-const SUPABASE_URL =
-  "https://afqppxphvdhhftskkewx.supabase.co";
+const SUPABASE_URL = "https://afqppxphvdhhftskkewx.supabase.co";
+const SUPABASE_KEY = "sb_publishable_YpOi7bWHKRbu-KWbgXYUGQ_qfb05lK7";
 
-const SUPABASE_KEY =
-  "sb_publishable_YpOi7bWHKRbu-KWbgXYUGQ_qfb05lK7";
+const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-const db = window.supabase.createClient(
-  SUPABASE_URL,
-  SUPABASE_KEY
-);
+let allRecords = [];
+let currentProfile = null;
 
-async function checkUser() {
+const $ = id => document.getElementById(id);
 
-  const { data: sessionData } =
-    await db.auth.getSession();
-
-  const user = sessionData.session?.user;
-
-  if (!user) {
-    window.location.replace("login.html");
-    return;
-  }
-
-  const { data: profile, error } =
-    await db
-      .from("profiles")
-      .select("role")
-      .eq("id", user.id)
-      .single();
-
-  if (error || !profile) {
-    await db.auth.signOut();
-    window.location.replace("login.html");
-    return;
-  }
-
-  document.getElementById("userEmail").textContent =
-    "Logged in as: " + user.email;
-
-  document.getElementById("userRole").textContent =
-    "Your role: " + profile.role.toUpperCase();
+function money(n) {
+  return new Intl.NumberFormat("en-IN", {
+    style:"currency", currency:"INR", maximumFractionDigits:2
+  }).format(n || 0);
 }
 
-document.getElementById("logout")
-.addEventListener("click", async () => {
+function number(n) {
+  return new Intl.NumberFormat("en-IN", {
+    maximumFractionDigits:2
+  }).format(n || 0);
+}
+
+function escapeHTML(value) {
+  return String(value ?? "").replace(/[&<>"']/g, c => ({
+    "&":"&amp;", "<":"&lt;", ">":"&gt;",
+    '"':"&quot;", "'":"&#39;"
+  })[c]);
+}
+
+function displayDate(value) {
+  if (!value) return "-";
+  const d = new Date(value);
+  return isNaN(d) ? "-" : d.toLocaleDateString("en-IN");
+}
+
+async function checkLogin() {
+  const {data:{user}, error} = await db.auth.getUser();
+
+  if (error || !user) {
+    location.href = "login.html";
+    return false;
+  }
+
+  const {data:profile,error:profileError} = await db
+    .from("profiles")
+    .select("role,assigned_plant,email")
+    .eq("id",user.id)
+    .single();
+
+  if (profileError || !profile) {
+    $("message").textContent = "Unable to verify your account permissions.";
+    return false;
+  }
+
+  currentProfile = profile;
+
+  $("userInfo").textContent =
+    user.email + " | Role: " + profile.role;
+
+  const isViewer = profile.role === "viewer";
+
+  if (isViewer) {
+    if (!profile.assigned_plant) {
+      $("message").textContent = "No plant assigned to this Viewer account.";
+      return false;
+    }
+
+    $("plantFilter").value = profile.assigned_plant;
+    $("plantFilter").disabled = true;
+  }
+
+  if (!["admin","manager","director","viewer"].includes(profile.role)) {
+    $("message").textContent = "Access denied.";
+    return false;
+  }
+
+  return true;
+}
+
+async function fetchRecords() {
+  $("message").textContent = "Loading GRN data...";
+
+  const plant = $("plantFilter").value;
+  const from = $("fromDate").value;
+  const to = $("toDate").value;
+
+  if (from && to && from > to) {
+    $("message").textContent = "From Date cannot be later than To Date.";
+    return;
+  }
+
+  let records = [];
+  const pageSize = 1000;
+
+  try {
+    for (let offset = 0; ; offset += pageSize) {
+      let query = db
+        .from("grn_records")
+        .select("grn_no,grn_date,project_name,supplier_name,item_group,item_desc,unit,received_qty,po_rate,total_amt,status")
+        .order("grn_date", {ascending:false})
+        .order("grn_no", {ascending:true})
+        .range(offset, offset + pageSize - 1);
+
+      if (plant !== "ALL") {
+        query = query.eq("project_name", plant);
+      }
+
+      if (from) {
+        query = query.gte("grn_date", from + "T00:00:00");
+      }
+
+      if (to) {
+        const next = new Date(to + "T00:00:00");
+        next.setDate(next.getDate() + 1);
+        const nextDay = next.getFullYear() + "-" +
+          String(next.getMonth()+1).padStart(2,"0") + "-" +
+          String(next.getDate()).padStart(2,"0");
+        query = query.lt("grn_date", nextDay + "T00:00:00");
+      }
+
+      const {data,error} = await query;
+
+      if (error) throw error;
+
+      records = records.concat(data || []);
+
+      if (!data || data.length < pageSize) break;
+    }
+
+    allRecords = records;
+    updateStatusOptions();
+    renderDashboard();
+
+    $("message").textContent =
+      "Data loaded successfully: " + records.length + " item rows.";
+  } catch (error) {
+    $("message").textContent = "Database error: " + error.message;
+  }
+}
+
+function updateStatusOptions() {
+  const select = $("statusFilter");
+  const oldValue = select.value;
+
+  const statuses = [...new Set(
+    allRecords.map(r => r.status).filter(Boolean)
+  )].sort();
+
+  select.innerHTML = '<option value="ALL">All Status</option>';
+
+  statuses.forEach(s => {
+    const option = document.createElement("option");
+    option.value = s;
+    option.textContent = s;
+    select.appendChild(option);
+  });
+
+  select.value = statuses.includes(oldValue) ? oldValue : "ALL";
+}
+
+function renderBars(target, data) {
+  const entries = Object.entries(data)
+    .sort((a,b) => b[1] - a[1])
+    .slice(0,8);
+
+  if (!entries.length) {
+    $(target).innerHTML = '<p class="small">No records found.</p>';
+    return;
+  }
+
+  const max = Math.max(...entries.map(x => x[1]),1);
+
+  $(target).innerHTML = entries.map(([name,value]) => `
+    <div class="barrow">
+      <div class="barlabel">
+        <span>${escapeHTML(name)}</span>
+        <strong>${money(value)}</strong>
+      </div>
+      <div class="barbg">
+        <div class="bar" style="width:${value/max*100}%"></div>
+      </div>
+    </div>
+  `).join("");
+}
+
+function renderDashboard() {
+  const status = $("statusFilter").value;
+
+  const rows = allRecords.filter(r =>
+    status === "ALL" || r.status === status
+  );
+
+  const grns = new Set(rows.map(r => r.grn_no).filter(Boolean));
+
+  const total = rows.reduce(
+    (sum,r) => sum + Number(r.total_amt || 0),0
+  );
+
+  const pending = rows.filter(r =>
+    (r.status || "").trim().toLowerCase() !== "approved"
+  ).length;
+
+  $("totalGrns").textContent = number(grns.size);
+  $("totalAmount").textContent = money(total);
+  $("totalLines").textContent = number(rows.length);
+  $("pendingLines").textContent = number(pending);
+
+  const suppliers = {};
+  const groups = {};
+
+  rows.forEach(r => {
+    const amount = Number(r.total_amt || 0);
+    const supplier = r.supplier_name || "Unknown";
+    const group = r.item_group || "Unknown";
+
+    suppliers[supplier] = (suppliers[supplier] || 0) + amount;
+    groups[group] = (groups[group] || 0) + amount;
+  });
+
+  renderBars("supplierChart",suppliers);
+  renderBars("itemChart",groups);
+
+  $("recordInfo").textContent =
+    rows.length + " item rows found. Showing maximum 200 latest rows.";
+
+  $("grnTable").innerHTML = rows.slice(0,200).map(r => `
+    <tr>
+      <td>${escapeHTML(r.grn_no)}</td>
+      <td>${displayDate(r.grn_date)}</td>
+      <td>${escapeHTML(r.project_name)}</td>
+      <td>${escapeHTML(r.supplier_name)}</td>
+      <td>${escapeHTML(r.item_group)}</td>
+      <td>${escapeHTML(r.item_desc)}</td>
+      <td>${escapeHTML(r.unit)}</td>
+      <td>${number(r.received_qty)}</td>
+      <td>${money(r.po_rate)}</td>
+      <td>${money(r.total_amt)}</td>
+      <td><span class="status">${escapeHTML(r.status)}</span></td>
+    </tr>
+  `).join("");
+
+  if (!rows.length) {
+    $("grnTable").innerHTML =
+      '<tr><td colspan="11">No GRN records found.</td></tr>';
+  }
+}
+
+$("applyBtn").addEventListener("click",fetchRecords);
+
+$("statusFilter").addEventListener("change",renderDashboard);
+
+$("logoutBtn").addEventListener("click",async () => {
   await db.auth.signOut();
-  window.location.replace("login.html");
+  location.href = "login.html";
 });
 
-checkUser();
-</script>
+(async function start() {
+  const allowed = await checkLogin();
 
+  if (allowed) {
+    await fetchRecords();
+  }
+})();
+</script>
 </body>
 </html>
