@@ -1,1 +1,289 @@
 
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NSARCUS - GRN Upload</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/xlsx/dist/xlsx.full.min.js"></script>
+
+<style>
+body {
+  font-family: Arial, sans-serif;
+  background: #f3f5f9;
+  padding: 30px;
+  color: #1f2937;
+}
+.container {
+  max-width: 700px;
+  margin: auto;
+  background: white;
+  padding: 25px;
+  border-radius: 12px;
+}
+button {
+  background: #174ea6;
+  color: white;
+  padding: 12px 20px;
+  border: 0;
+  border-radius: 6px;
+  cursor: pointer;
+  margin-top: 15px;
+}
+button:disabled { opacity: .5; cursor: not-allowed; }
+input { margin-top: 15px; }
+#message { margin-top: 20px; white-space: pre-wrap; }
+</style>
+</head>
+
+<body>
+<div class="container">
+  <h2>NSARCUS Dashboard</h2>
+  <h3>GRN Excel Upload</h3>
+
+  <p id="account">Checking account...</p>
+
+  <input type="file" id="excelFile" accept=".xlsx">
+
+  <p id="preview">Select your GRN Excel file.</p>
+
+  <button id="uploadBtn" disabled>Upload GRN Data</button>
+
+  <div id="message"></div>
+</div>
+
+<script>
+const SUPABASE_URL = "https://afqppxphvdhhftskkewx.supabase.co";
+const SUPABASE_KEY = "sb_publishable_YpOi7bWHKRbu-KWbgXYUGQ_qfb05lK7";
+
+const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+const requiredHeaders = [
+  "SR NO", "GRN NO", "GRN DATE", "PROJECT NAME",
+  "SUPPLIER NAME", "GODOWN NAME", "CHALLAN NO",
+  "CHALLAN DATE", "VEHICLE NO", "PO NO", "ITEM GROUP",
+  "ITEM DESC", "ITEM BRAND", "UNIT", "GRN BALANCE QTY",
+  "CHALLAN QTY", "RECEIVED QTY", "PO RATE", "TOTAL AMT",
+  "STATUS"
+];
+
+let preparedRecords = [];
+
+const $ = id => document.getElementById(id);
+
+function normalizeHeader(value) {
+  return String(value || "").trim().toUpperCase();
+}
+
+function clean(value) {
+  return value === undefined || value === null
+    ? null
+    : String(value).trim() || null;
+}
+
+function numberValue(value) {
+  if (value === undefined || value === null || value === "") return null;
+  const n = Number(value);
+  if (!Number.isFinite(n)) throw new Error("Invalid number: " + value);
+  return n;
+}
+
+function dateValue(value) {
+  if (value === undefined || value === null || value === "") return null;
+
+  if (value instanceof Date && !isNaN(value)) {
+    return value.toISOString();
+  }
+
+  if (typeof value === "number") {
+    const date = XLSX.SSF.parse_date_code(value);
+    if (!date) throw new Error("Invalid Excel date: " + value);
+    return new Date(Date.UTC(date.y, date.m - 1, date.d,
+      date.H, date.M, Math.floor(date.S))).toISOString();
+  }
+
+  const s = String(value).trim();
+
+  // Handles DD/MM/YYYY and DD/MM/YYYY HH:mm:ss
+  const match = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})(?:\s+(\d{1,2}):(\d{2})(?::(\d{2}))?)?$/);
+
+  if (match) {
+    const [, day, month, year, hour = "0", minute = "0", second = "0"] = match;
+    return new Date(Date.UTC(+year, +month - 1, +day,
+      +hour, +minute, +second)).toISOString();
+  }
+
+  const parsed = new Date(s);
+  if (isNaN(parsed)) throw new Error("Invalid date: " + s);
+  return parsed.toISOString();
+}
+
+async function fingerprint(text) {
+  const bytes = new TextEncoder().encode(text);
+  const hash = await crypto.subtle.digest("SHA-256", bytes);
+  return Array.from(new Uint8Array(hash))
+    .map(b => b.toString(16).padStart(2, "0")).join("");
+}
+
+async function checkAdmin() {
+  const { data: { user }, error } = await db.auth.getUser();
+
+  if (error || !user) {
+    location.href = "login.html";
+    return false;
+  }
+
+  const { data: profile, error: profileError } = await db
+    .from("profiles")
+    .select("role")
+    .eq("id", user.id)
+    .single();
+
+  if (profileError || profile.role !== "admin") {
+    $("account").textContent = "Access denied. Admin account required.";
+    $("uploadBtn").disabled = true;
+    $("excelFile").disabled = true;
+    return false;
+  }
+
+  $("account").textContent = "Logged in as Admin: " + user.email;
+  return true;
+}
+
+let isAdmin = false;
+
+$("excelFile").addEventListener("change", async event => {
+  preparedRecords = [];
+  $("uploadBtn").disabled = true;
+  $("message").textContent = "";
+
+  const file = event.target.files[0];
+  if (!file) return;
+
+  try {
+    const buffer = await file.arrayBuffer();
+    const workbook = XLSX.read(buffer, { type: "array", cellDates: true });
+
+    if (workbook.SheetNames.length !== 1) {
+      throw new Error("Expected one worksheet in this workbook.");
+    }
+
+    const sheet = workbook.Sheets[workbook.SheetNames[0]];
+    const rows = XLSX.utils.sheet_to_json(sheet, {
+      defval: null,
+      raw: true
+    });
+
+    if (!rows.length) throw new Error("No data rows found.");
+
+    const actualHeaders = Object.keys(rows[0]).map(normalizeHeader);
+    const missing = requiredHeaders.filter(h => !actualHeaders.includes(h));
+
+    if (missing.length) {
+      throw new Error("Missing Excel columns: " + missing.join(", "));
+    }
+
+    const occurrences = new Map();
+
+    for (const row of rows) {
+      const r = {};
+      for (const [key, value] of Object.entries(row)) {
+        r[normalizeHeader(key)] = value;
+      }
+
+      const record = {
+        sr_no: clean(r["SR NO"]),
+        grn_no: clean(r["GRN NO"]),
+        grn_date: dateValue(r["GRN DATE"]),
+        project_name: clean(r["PROJECT NAME"]),
+        supplier_name: clean(r["SUPPLIER NAME"]),
+        godown_name: clean(r["GODOWN NAME"]),
+        challan_no: clean(r["CHALLAN NO"]),
+        challan_date: dateValue(r["CHALLAN DATE"]),
+        vehicle_no: clean(r["VEHICLE NO"]),
+        po_no: clean(r["PO NO"]),
+        item_group: clean(r["ITEM GROUP"]),
+        item_desc: clean(r["ITEM DESC"]),
+        item_brand: clean(r["ITEM BRAND"]),
+        unit: clean(r["UNIT"]),
+        grn_balance_qty: numberValue(r["GRN BALANCE QTY"]),
+        challan_qty: numberValue(r["CHALLAN QTY"]),
+        received_qty: numberValue(r["RECEIVED QTY"]),
+        po_rate: numberValue(r["PO RATE"]),
+        total_amt: numberValue(r["TOTAL AMT"]),
+        status: clean(r["STATUS"])
+      };
+
+      if (!record.grn_no) throw new Error("A row has no GRN number.");
+
+      // Stable identity: quantity/rate/status changes update the same row.
+      // Occurrence count preserves identical item lines within a GRN.
+      const identity = JSON.stringify([
+        record.grn_no, record.po_no, record.challan_no,
+        record.supplier_name, record.item_group, record.item_desc,
+        record.item_brand, record.unit
+      ]);
+
+      const occurrence = (occurrences.get(identity) || 0) + 1;
+      occurrences.set(identity, occurrence);
+
+      record.row_fingerprint = await fingerprint(
+        identity + "|" + occurrence
+      );
+
+      preparedRecords.push(record);
+    }
+
+    $("preview").textContent =
+      "Ready: " + preparedRecords.length + " GRN item rows found.";
+
+    $("uploadBtn").disabled = !isAdmin;
+
+  } catch (error) {
+    $("preview").textContent = "Excel error: " + error.message;
+  }
+});
+
+$("uploadBtn").addEventListener("click", async () => {
+  if (!isAdmin || !preparedRecords.length) return;
+
+  $("uploadBtn").disabled = true;
+  $("message").textContent = "Uploading...";
+
+  try {
+    let uploaded = 0;
+
+    for (let i = 0; i < preparedRecords.length; i += 200) {
+      const batch = preparedRecords.slice(i, i + 200);
+
+      const { error } = await db
+        .from("grn_records")
+        .upsert(batch, { onConflict: "row_fingerprint" });
+
+      if (error) throw error;
+
+      uploaded += batch.length;
+      $("message").textContent =
+        "Processed " + uploaded + " of " + preparedRecords.length + " rows...";
+    }
+
+    $("message").textContent =
+      "Success! " + uploaded + " rows processed.";
+  } catch (error) {
+    $("message").textContent =
+      "Upload error: " + error.message +
+      "\nSome earlier batches may already have been saved. You can safely retry after checking the issue.";
+  } finally {
+    $("uploadBtn").disabled = false;
+  }
+});
+
+(async () => {
+  isAdmin = await checkAdmin();
+})();
+</script>
+</body>
+</html>
