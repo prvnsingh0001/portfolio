@@ -137,11 +137,12 @@ button:disabled {
 </div>
 
 <script>
+
 const SUPABASE_URL =
   "https://afqppxphvdhhftskkewx.supabase.co";
 
 const SUPABASE_KEY =
-  "sb_publishable_YpOi7bWHKRbu-KWbgXYUGQ_qfb05lK7";
+  "sb_publishable_YpOi7bWHKRbu-KWbgUG_qfb05lK7";
 
 const db = window.supabase.createClient(
   SUPABASE_URL,
@@ -152,8 +153,38 @@ const form = document.getElementById("loginForm");
 const message = document.getElementById("message");
 const button = document.getElementById("loginButton");
 
+let redirecting = false;
+
+function goToDashboard() {
+  if (redirecting) return;
+
+  redirecting = true;
+  button.disabled = true;
+  button.textContent = "Opening Dashboard...";
+
+  window.location.replace("home.html");
+}
+
+// Automatically redirect users who are already logged in.
+(async function checkExistingSession() {
+  try {
+    const { data, error } = await db.auth.getSession();
+
+    if (error) throw error;
+
+    if (data.session) {
+      goToDashboard();
+    }
+  } catch (error) {
+    message.textContent = "Session check failed. Please sign in again.";
+  }
+})();
+
+// Login
 form.addEventListener("submit", async function(event) {
   event.preventDefault();
+
+  if (redirecting) return;
 
   message.textContent = "";
   button.disabled = true;
@@ -163,36 +194,19 @@ form.addEventListener("submit", async function(event) {
   const password = document.getElementById("password").value;
 
   try {
-    const { data, error } =
-      await db.auth.signInWithPassword({
-        email,
-        password
-      });
+    const { data, error } = await db.auth.signInWithPassword({
+      email,
+      password
+    });
 
     if (error) throw error;
 
-    const { data: profile, error: profileError } =
-      await db
-        .from("profiles")
-        .select("role")
-        .eq("id", data.user.id)
-        .single();
-
-    if (profileError || !profile) {
-      await db.auth.signOut();
-      throw new Error("User profile not found. Contact administrator.");
+    if (!data.session || !data.user) {
+      throw new Error("Login session could not be created.");
     }
 
-    const allowedRoles = [
-      "admin", "manager", "director", "viewer"
-    ];
-
-    if (!allowedRoles.includes(profile.role)) {
-      await db.auth.signOut();
-      throw new Error("Your account does not have an authorised role.");
-    }
-
-    window.location.href = "home.html";
+    // Dashboard performs the role and plant permission checks.
+    goToDashboard();
 
   } catch (error) {
     message.textContent = error.message;
@@ -200,6 +214,7 @@ form.addEventListener("submit", async function(event) {
     button.textContent = "Sign In";
   }
 });
+
 </script>
 
 </body>
