@@ -4,6 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#f5f3ed">
+<link rel="manifest" href="/manifest.json">
+<link rel="apple-touch-icon" href="/icons/icon-192.png">
+<meta name="mobile-web-app-capable" content="yes">
 <meta name="description" content="Praveen Singh — Data Analyst in Gurugram, India. Data, operations, and sharper decisions for construction and ready-mix concrete.">
 <meta property="og:title" content="Praveen Singh — Data Analyst">
 <meta property="og:description" content="Making complex operations make sense.">
@@ -523,6 +526,15 @@ c.style.setProperty('--my',(e.clientY-r.top)+'px');
 
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',go);else go();
 })();
+</script>
+       <script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("/service-worker.js")
+      .then(reg => console.log("PRVN PWA registered:", reg.scope))
+      .catch(err => console.error("PWA registration failed:", err));
+  });
+}
 </script>
 </body>
 </html>
