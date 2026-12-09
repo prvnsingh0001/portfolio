@@ -14,7 +14,7 @@
       left: 22px;
       bottom: 22px;
       z-index: 9999;
-      width: 245px;
+      width: 200px;
       padding: 14px;
       border: 1px solid rgba(183,239,69,.3);
       border-radius: 18px;
