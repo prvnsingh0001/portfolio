@@ -141,7 +141,10 @@
   `;
 
   document.body.appendChild(player);
-
+player.querySelector(".close-music").addEventListener("click", () => {
+  audio.pause();
+  player.remove();
+});
   const playButton = player.querySelector(".play-button");
   const volume = player.querySelector(".volume");
   const status = player.querySelector(".status");
