@@ -1,59 +1,182 @@
 
-
 (() => {
-  const MUSIC_FILE = "/assets/music/corporate.mp3";
+  const audio = new Audio("/assets/music/corporate.mp3");
   const STORAGE_KEY = "prvnMusicEnabled";
 
-  const audio = new Audio(MUSIC_FILE);
   audio.loop = true;
   audio.volume = 0.2;
   audio.preload = "auto";
 
-  const player = document.createElement("button");
-  player.type = "button";
-  player.textContent = "♫ Play Music";
+  const style = document.createElement("style");
+  style.textContent = `
+    #prvn-music {
+      position: fixed;
+      left: 22px;
+      bottom: 22px;
+      z-index: 9999;
+      width: 245px;
+      padding: 14px;
+      border: 1px solid rgba(183,239,69,.3);
+      border-radius: 18px;
+      background: rgba(19,23,20,.94);
+      color: #f5f5f5;
+      box-shadow: 0 10px 35px rgba(0,0,0,.25);
+      backdrop-filter: blur(14px);
+      font-family: inherit;
+      transition: .25s ease;
+    }
+    #prvn-music .music-top {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+    }
+    #prvn-music .music-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      display: grid;
+      place-items: center;
+      background: rgba(183,239,69,.13);
+      color: #b7ef45;
+      font-size: 21px;
+    }
+    #prvn-music .music-name {
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: .7px;
+    }
+    #prvn-music .music-sub {
+      color: #a5aaa3;
+      font-size: 10px;
+      margin-top: 4px;
+    }
+    #prvn-music .music-controls {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 13px;
+    }
+    #prvn-music button {
+      border: 0;
+      cursor: pointer;
+      font: inherit;
+    }
+    #prvn-music .play-button {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: #b7ef45;
+      color: #17200d;
+      font-size: 17px;
+      font-weight: 800;
+    }
+    #prvn-music .volume {
+      width: 75px;
+      accent-color: #b7ef45;
+      cursor: pointer;
+    }
+    #prvn-music .music-bottom {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 10px;
+      color: #a5aaa3;
+      font-size: 10px;
+    }
+    #prvn-music .waves {
+      display: flex;
+      gap: 3px;
+      align-items: center;
+      height: 18px;
+    }
+    #prvn-music .waves span {
+      width: 3px;
+      height: 5px;
+      border-radius: 5px;
+      background: #b7ef45;
+    }
+    #prvn-music.playing .waves span {
+      animation: prvn-wave .65s ease-in-out infinite alternate;
+    }
+    #prvn-music.playing .waves span:nth-child(2) { animation-delay: .15s; }
+    #prvn-music.playing .waves span:nth-child(3) { animation-delay: .3s; }
+    #prvn-music.playing .waves span:nth-child(4) { animation-delay: .1s; }
+    @keyframes prvn-wave {
+      from { height: 4px; }
+      to { height: 17px; }
+    }
+    @media(max-width:480px) {
+      #prvn-music {
+        left: 12px;
+        bottom: 12px;
+        width: 215px;
+        padding: 11px;
+      }
+    }
+  `;
+  document.head.appendChild(style);
 
-  Object.assign(player.style, {
-    position: "fixed",
-    left: "22px",
-    bottom: "22px",
-    zIndex: "9999",
-    padding: "12px 18px",
-    borderRadius: "30px",
-    border: "1px solid #b7ef45",
-    background: "#151515",
-    color: "#b7ef45",
-    fontSize: "13px",
-    fontWeight: "600",
-    cursor: "pointer",
-    boxShadow: "0 4px 15px rgba(0,0,0,0.2)"
-  });
+  const player = document.createElement("div");
+  player.id = "prvn-music";
+  player.innerHTML = `
+    <div class="music-top">
+      <div class="music-icon">♫</div>
+      <div style="flex:1">
+        <div class="music-name">FOCUS MODE</div>
+        <div class="music-sub">Corporate Instrumental</div>
+      </div>
+      <div class="waves" aria-label="Music visualizer">
+        <span></span><span></span><span></span><span></span>
+      </div>
+    </div>
+    <div class="music-controls">
+      <button class="play-button" aria-label="Play music">▶</button>
+      <label style="font-size:11px;color:#a5aaa3">VOL</label>
+      <input class="volume" type="range" min="0" max="100" value="20" aria-label="Volume">
+    </div>
+    <div class="music-bottom">
+      <span class="status">READY TO PLAY</span>
+      <span>♫ PRVN</span>
+    </div>
+  `;
 
   document.body.appendChild(player);
 
-  function updateButton() {
-    player.textContent = audio.paused ? "♫ Play Music" : "Ⅱ Pause Music";
+  const playButton = player.querySelector(".play-button");
+  const volume = player.querySelector(".volume");
+  const status = player.querySelector(".status");
+
+  function update() {
+    const playing = !audio.paused;
+    player.classList.toggle("playing", playing);
+    playButton.textContent = playing ? "Ⅱ" : "▶";
+    playButton.setAttribute("aria-label", playing ? "Pause music" : "Play music");
+    status.textContent = playing ? "NOW PLAYING" : "READY TO PLAY";
   }
 
-  player.addEventListener("click", async () => {
+  playButton.addEventListener("click", async () => {
     if (audio.paused) {
       try {
         await audio.play();
-        localStorage.setItem(STORAGE_KEY, "true");
+        try { localStorage.setItem(STORAGE_KEY, "true"); } catch (e) {}
       } catch (error) {
-        player.textContent = "Music unavailable";
+        status.textContent = "CHECK MUSIC FILE";
         console.error("Music playback failed:", error);
       }
     } else {
       audio.pause();
-      try {
-        localStorage.setItem(STORAGE_KEY, "false");
-      } catch (error) {}
+      try { localStorage.setItem(STORAGE_KEY, "false"); } catch (e) {}
     }
-
-    updateButton();
+    update();
   });
 
-  audio.addEventListener("play", updateButton);
-  audio.addEventListener("pause", updateButton);
+  volume.addEventListener("input", () => {
+    audio.volume = Number(volume.value) / 100;
+  });
+
+  audio.addEventListener("play", update);
+  audio.addEventListener("pause", update);
+  audio.addEventListener("ended", update);
+
+  update();
 })();
