@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#09121c">
+<meta name="theme-color" content="#0b1f3a">
 <meta name="description" content="PRVN Procurement Intelligence — advanced GRN, supplier, purchase, material and risk analytics.">
 <title>PRVN | Procurement Intelligence</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
-<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <style>
 :root{--bg:#09121c;--sidebar:#0d1925;--panel:#111f2d;--panel2:#172839;--line:#26394a;--text:#edf5fb;--muted:#8ca1b3;--teal:#43d9b5;--blue:#68aaff;--purple:#b29aff;--orange:#ffbd70;--red:#ff7188;--cyan:#6ed8e8;--shadow:0 16px 44px #0004}
@@ -33,6 +33,27 @@
 @media(max-width:390px){.kpis{grid-template-columns:1fr 1fr}.kvalue{font-size:19px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 @media print{body{background:white;color:#111}.sidebar,.topbar .actions,.upload,.filters,.mobilemenu{display:none!important}.main{margin:0;padding:0;width:100%}.panel,.kpi{background:white;color:#111;box-shadow:none;border:1px solid #ddd;break-inside:avoid}.klabel,.kfoot,.psub,.notice,td,th{color:#333}.chart{height:200px}.sectiontitle{color:#111}.reportbox{background:#fff;color:#111}}
+
+/* Executive theme */
+:root{--bg:#f3f5f9;--sidebar:#0b1f3a;--panel:#fff;--panel2:#f7f9fc;--line:#e1e6ef;--text:#152238;--muted:#5d6b82;--teal:#0f6cbd;--blue:#1f4e79;--purple:#744ec2;--orange:#b86e00;--red:#c4314b;--shadow:0 2px 8px #0b1f3a12}
+.nav a{color:#c3cfe2}.nav a:hover,.nav a.active{background:#ffffff14;color:#fff;box-shadow:inset 3px 0 #9dc3e6}.nav a:hover{transform:translateX(4px)}
+.sidebar{color:#fff}.sidebar .brandtag,.sidebar .navcaption,.sidefoot{color:#8fa3c2}.brandmark{background:#9dc3e6;color:#0b1f3a}
+td,.reportbox{color:#2b3a52}td{font-size:11px}th{background:var(--panel2)}.psub,.kfoot,.notice,.klabel{font-size:11px}.ptitle{font-size:14px}
+.filters input[type=date]{color-scheme:light}.btn.primary{color:#fff}.btn.primary:hover{color:#fff;filter:brightness(1.12)}.btn{transition:.2s}.btn:hover{transform:translateY(-1px)}
+.kpi{border-top:3px solid var(--blue);overflow:visible}.kpi:after{display:none}.kpi:nth-child(4n+2){border-top-color:#12239e}.kpi:nth-child(4n+3){border-top-color:#e66c37}.kpi:nth-child(4n){border-top-color:#744ec2}
+.kpi:hover,.panel:hover{transform:translateY(-4px);box-shadow:0 14px 30px #0b1f3a24;border-color:#1f4e7980}
+.panel{transition:transform .25s,box-shadow .25s,opacity .6s}.insight{transition:.2s}.insight:hover{transform:scale(1.03);border-color:var(--blue)}tbody tr:hover{background:#1f4e7912}
+.panel.wait{opacity:0;transform:translateY(20px)}
+.info{display:inline-grid;place-items:center;width:15px;height:15px;margin-left:6px;border:1px solid #9aa8bd;border-radius:50%;font:700 10px sans-serif;color:var(--muted);cursor:help;vertical-align:middle}
+#tip{position:fixed;z-index:99;max-width:260px;background:#0b1f3a;color:#fff;padding:9px 12px;border-radius:8px;font-size:12px;line-height:1.5;pointer-events:none;opacity:0;transition:opacity .15s}
+body.present .sidebar,body.present .upload,body.present .filters{display:none}body.present .main{margin:0 auto}
+@media print{.panel.wait{opacity:1;transform:none}}
+.nav a:hover,.btn:hover,.kpi:hover,.panel:hover,.insight:hover{transform:none}
+.kpi:hover,.panel:hover{box-shadow:0 6px 18px #0b1f3a1a;border-color:#1f4e7966}
+.kpi,.kpi:nth-child(n){border-radius:8px;border-top-color:#1f4e79;animation:none}.panel{border-radius:8px}.tag{display:none}
+body.pdf .sidebar,body.pdf .actions,body.pdf .info{display:none}body.pdf .main{margin:0;width:1280px}body.pdf .panel{opacity:1;transform:none;box-shadow:none;transition:none}
+@page{size:A4 landscape;margin:8mm}
+.kpis .kpi:nth-child(1){border-top:4px solid #2563eb;background:linear-gradient(160deg,#2563eb1f,#fff 70%)}.kpis .kpi:nth-child(1) .kvalue{color:#2563eb}.kpis .kpi:nth-child(2){border-top:4px solid #0d9488;background:linear-gradient(160deg,#0d94881f,#fff 70%)}.kpis .kpi:nth-child(2) .kvalue{color:#0d9488}.kpis .kpi:nth-child(3){border-top:4px solid #f59e0b;background:linear-gradient(160deg,#f59e0b1f,#fff 70%)}.kpis .kpi:nth-child(3) .kvalue{color:#f59e0b}.kpis .kpi:nth-child(4){border-top:4px solid #7c3aed;background:linear-gradient(160deg,#7c3aed1f,#fff 70%)}.kpis .kpi:nth-child(4) .kvalue{color:#7c3aed}.kpis .kpi:nth-child(5){border-top:4px solid #e11d48;background:linear-gradient(160deg,#e11d481f,#fff 70%)}.kpis .kpi:nth-child(5) .kvalue{color:#e11d48}.kpis .kpi:nth-child(6){border-top:4px solid #0891b2;background:linear-gradient(160deg,#0891b21f,#fff 70%)}.kpis .kpi:nth-child(6) .kvalue{color:#0891b2}.kpis .kpi:nth-child(7){border-top:4px solid #16a34a;background:linear-gradient(160deg,#16a34a1f,#fff 70%)}.kpis .kpi:nth-child(7) .kvalue{color:#16a34a}.kpis .kpi:nth-child(8){border-top:4px solid #ea580c;background:linear-gradient(160deg,#ea580c1f,#fff 70%)}.kpis .kpi:nth-child(8) .kvalue{color:#ea580c}.main>.sectiontitle:nth-of-type(n){color:#152238}.sidebar{background:linear-gradient(180deg,#1e3a8a,#312e81)}.sectiontitle:before{width:5px;background:linear-gradient(#2563eb,#7c3aed)}.btn.primary{background:#2563eb;border-color:#2563eb}th{background:#eaf1ff;color:#1e3a8a}.grid .panel:nth-child(1){border-top:3px solid #2563eb}.grid .panel:nth-child(2){border-top:3px solid #0d9488}.main>section.panel{border-top:3px solid #7c3aed}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 </style>
 </head>
 <body>
@@ -41,18 +62,18 @@
  <div class="brand"><div class="brandmark">P</div><div><div class="brandname">PRVN.</div><div class="brandtag">PROCUREMENT INTELLIGENCE</div></div></div>
  <div class="nav">
   <div class="navcaption">EXECUTIVE</div>
-  <a class="active" href="#overview">▦ &nbsp; Overview</a>
-  <a href="#purchase">↗ &nbsp; Purchase & Price</a>
-  <a href="#supplier">◈ &nbsp; Supplier Intelligence</a>
-  <a href="#plant">⌂ &nbsp; Plant Performance</a>
-  <a href="#grn">▤ &nbsp; GRN Analytics</a>
-  <a href="#materials">▥ &nbsp; Material Analytics</a>
-  <a href="#risk">⚑ &nbsp; Risk & Anomalies</a>
-  <a href="#statistics">∑ &nbsp; Statistical Analysis</a>
-  <a href="#records">☷ &nbsp; Transaction Explorer</a>
+  <a class="active" href="#overview">Overview</a>
+  <a href="#purchase">Purchase & Price</a>
+  <a href="#supplier">Supplier Intelligence</a>
+  <a href="#plant">Plant Performance</a>
+  <a href="#grn">GRN Analytics</a>
+  <a href="#materials">Material Analytics</a>
+  <a href="#risk">Risk & Anomalies</a>
+  <a href="#statistics">Statistical Analysis</a>
+  <a href="#records">Transaction Explorer</a>
   <div class="navcaption">LINKS</div>
-  <a href="/">⌂ &nbsp; Portfolio Home</a>
-  <a href="/dashboard/login.html">▣ &nbsp; NS ARCUS ERP</a>
+  <a href="/">Portfolio Home</a>
+  <a href="/dashboard/login.html">NS ARCUS ERP</a>
  </div>
  <div class="sidefoot"><span class="live-dot"></span>Analytics engine ready<br>Browser-based workbook analysis</div>
 </aside>
@@ -60,7 +81,7 @@
 <main class="main" id="overview">
  <header class="topbar">
   <div style="display:flex;align-items:center;gap:10px"><button class="btn mobilemenu" id="menuBtn">☰</button><div class="crumb">Workspace / <b>Procurement Intelligence</b></div></div>
-  <div class="actions"><button class="btn" id="exportCsv">↓ Export filtered CSV</button><button class="btn" id="exportExceptions">⚑ Export exceptions</button><button class="btn" id="printPdf">▣ Print / Save PDF</button></div>
+  <div class="actions"><button class="btn" id="presentBtn">Presentation mode</button><button class="btn" id="exportCsv">Export filtered CSV</button><button class="btn" id="exportExceptions">Export exceptions</button><button class="btn" id="printPdf">Print</button><button class="btn primary" id="downloadPdf">Download PDF</button></div>
  </header>
  <section class="heading">
   <div><div class="eyebrow">EXECUTIVE ANALYTICS · ADVANCED EDITION</div><h1>Procurement Intelligence</h1><p class="subtitle">GRN performance, supplier exposure, purchase behaviour, material economics and data controls.</p></div>
@@ -68,7 +89,7 @@
  </section>
 
  <section class="upload dropzone" id="dropzone">
-  <div><strong>⬆ Upload your GRN Excel workbook</strong><p>Excel .xlsx / .xls or CSV · First worksheet is read · Drag and drop also supported.</p><div class="uploadstatus" id="uploadStatus">Demo data loaded. Upload your actual GRN workbook to analyse it.</div></div>
+  <div><strong>Upload your GRN Excel workbook</strong><p>Excel .xlsx / .xls or CSV · First worksheet is read · Drag and drop also supported.</p><div class="uploadstatus" id="uploadStatus">Demo data loaded. Upload your actual GRN workbook to analyse it.</div></div>
   <div class="actions"><label class="btn primary">Choose Excel / CSV <input hidden type="file" id="fileInput" accept=".xlsx,.xls,.csv"></label><button class="btn" id="loadDemo">Load demo data</button></div>
  </section>
 
@@ -80,7 +101,7 @@
   <select class="select" id="materialFilter"><option value="">All materials</option></select>
   <select class="select" id="groupFilter"><option value="">All item groups</option></select>
   <select class="select" id="statusFilter"><option value="">All statuses</option></select>
-  <button class="btn" id="resetFilters">↺ Reset filters</button>
+  <button class="btn" id="resetFilters">Reset filters</button>
   <span class="filterhint" id="filterCount">0 rows</span>
  </section>
 
@@ -171,10 +192,13 @@
 </main>
 </div>
 
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script>
 "use strict";
 const $=id=>document.getElementById(id);
-const PALETTE=["#43d9b5","#68aaff","#b29aff","#ffbd70","#ff7188","#6ed8e8","#9ecb76","#d78cda","#829cff","#e6a46d"];
+const PALETTE=["#2563eb","#0d9488","#f59e0b","#7c3aed","#e11d48","#0891b2","#16a34a","#ea580c","#db2777","#4f46e5"];
+const iso=d=>d?new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10):"";
 const now=new Date();now.setHours(23,59,59,999);
 let all=[],filtered=[],charts={},isUploaded=false;
 const norm=s=>String(s??"").toLowerCase().replace(/[^a-z0-9]/g,"");
@@ -215,17 +239,45 @@ function destroyCharts(){Object.values(charts).forEach(c=>c?.destroy());charts={
 function draw(id,type,labels,values,opt={}){
  if(!window.Chart)return;
  if(charts[id])charts[id].destroy();
- const pie=["doughnut","pie","polarArea"].includes(type);
- const scales=pie?{}:{x:{grid:{display:false},ticks:{color:"#8ca1b3",font:{size:9},maxRotation:35},border:{display:false}},y:{grid:{color:"#ffffff0d"},ticks:{color:"#8ca1b3",font:{size:9},callback:opt.money?v=>money(v):undefined},border:{display:false}}};
- const options={responsive:true,maintainAspectRatio:false,animation:{duration:850,easing:"easeOutQuart"},indexAxis:opt.horizontal?"y":"x",plugins:{legend:{display:!!opt.legend,position:"bottom",labels:{color:"#9aabba",font:{size:9},boxWidth:9,padding:12}},tooltip:{backgroundColor:"#172839",titleColor:"#fff",bodyColor:"#cbd8e2",padding:10,callbacks:opt.money?{label:c=>" "+money(c.raw)}:undefined}},scales};
- if(opt.horizontal){options.scales={x:{grid:{color:"#ffffff0d"},ticks:{color:"#8ca1b3",callback:opt.money?v=>money(v):undefined}},y:{grid:{display:false},ticks:{color:"#8ca1b3",font:{size:9}}}}}
- let ds={label:opt.label||"Value",data:values,backgroundColor:opt.colors|| (type==="line"?"#43d9b533":PALETTE),borderColor:type==="line"?"#43d9b5":"#111f2d",borderWidth:type==="line"?2:2,borderRadius:type==="bar"?5:0,tension:.35,fill:type==="line"};
- if(pie)ds.backgroundColor=PALETTE;
- charts[id]=new Chart($(id),{type,data:{labels,datasets:[ds]},options});
+ const pie=type==="doughnut",line=type==="line",pct=id==="paretoChart"||id==="growthChart";
+ const f=v=>opt.money?money(v):pct?v.toFixed(1)+"%":Number(v).toLocaleString("en-IN",{maximumFractionDigits:2});
+ const axis=val=>({grid:{display:val,color:"#e8ecf3"},border:{display:false},ticks:{color:"#5d6b82",font:{size:10},...(val?{callback:f}:{})}});
+ const total=values.reduce((a,b)=>a+b,0);
+ const hue={monthlyChart:"#2563eb",dailyChart:"#0d9488",paretoChart:"#7c3aed",supplierParetoChart:"#e11d48"}[id]||"#2563eb";
+ const scales=pie?{}:opt.horizontal?{x:axis(true),y:axis(false)}:{x:axis(false),y:axis(true)};
+ charts[id]=new Chart($(id),{type,data:{labels,datasets:[{label:opt.label||"Value",data:values,
+  backgroundColor:pie?PALETTE:line?hue+"26":opt.colors||PALETTE,
+  borderColor:line?hue:"#fff",borderWidth:line?3:pie?2:0,borderRadius:type==="bar"?5:0,hoverOffset:4,tension:.35,fill:line,pointRadius:3,pointHoverRadius:5}]},
+  options:{responsive:true,maintainAspectRatio:false,indexAxis:opt.horizontal?"y":"x",
+  animation:{duration:600,easing:"easeOutQuart",delay:0},
+  interaction:{mode:pie?"nearest":"index",intersect:pie,axis:opt.horizontal?"y":"x"},
+  plugins:{legend:{display:!!opt.legend,position:"bottom",labels:{color:"#44546c",usePointStyle:true,font:{size:10}}},
+  tooltip:{backgroundColor:"#0b1f3a",padding:12,cornerRadius:8,callbacks:{label:c=>" "+f(c.raw)+(pie&&total?" ("+(c.raw/total*100).toFixed(1)+"%)":"")}}},scales}});
+}
+function stacked(id,rows,plants,groups){
+ if(charts[id])charts[id].destroy();
+ charts[id]=new Chart($(id),{type:"bar",data:{labels:plants,datasets:groups.map((g,i)=>({label:g,backgroundColor:PALETTE[i],data:plants.map(p=>sum(rows.filter(r=>r.plant===p&&r.group===g),"amount"))}))},
+ options:{indexAxis:"y",responsive:true,maintainAspectRatio:false,scales:{x:{stacked:true,ticks:{callback:v=>money(v)}},y:{stacked:true,grid:{display:false}}},
+ plugins:{legend:{position:"bottom",labels:{usePointStyle:true}},tooltip:{backgroundColor:"#0b1f3a",callbacks:{label:c=>" "+c.dataset.label+": "+money(c.raw)}}}}});
+}
+function countUp(id,end,f){const el=$(id),t0=performance.now();cancelAnimationFrame(el.raf);
+ const step=t=>{const p=Math.min(1,Math.max(0,(t-t0)/900));el.textContent=f(end*(1-Math.pow(1-p,3)));if(p<1)el.raf=requestAnimationFrame(step)};el.raf=requestAnimationFrame(step)}
+function extras(){
+ const tip=document.createElement("div");tip.id="tip";document.body.appendChild(tip);
+ document.querySelectorAll(".kpi,.panel").forEach(box=>{const h=box.querySelector(".klabel,.ptitle"),d=box.querySelector(".kfoot,.psub");if(!h||!d)return;
+  const i=document.createElement("span");i.className="info";i.textContent="i";i.tabIndex=0;i.dataset.tip=d.textContent;h.appendChild(i)});
+ const show=e=>{const i=e.target.closest?.(".info");if(!i)return;const r=i.getBoundingClientRect();tip.textContent=i.dataset.tip;tip.style.left=Math.max(8,Math.min(r.left,innerWidth-270))+"px";tip.style.top=r.bottom+8+"px";tip.style.opacity=1};
+ const hide=()=>tip.style.opacity=0;
+ ["mouseover","focusin"].forEach(n=>document.addEventListener(n,show));["mouseout","focusout"].forEach(n=>document.addEventListener(n,hide));addEventListener("scroll",hide);
+ if(window.IntersectionObserver){const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.remove("wait");io.unobserve(e.target)}}),{threshold:.05});
+  document.querySelectorAll(".panel").forEach(p=>{p.classList.add("wait");io.observe(p)})}
+ $("presentBtn").addEventListener("click",()=>{const on=document.body.classList.toggle("present");$("presentBtn").textContent=on?"Exit presentation":"Presentation mode";
+  if(on)document.documentElement.requestFullscreen?.().catch(()=>{});else if(document.fullscreenElement)document.exitFullscreen()});
+ document.addEventListener("fullscreenchange",()=>{if(!document.fullscreenElement&&document.body.classList.contains("present"))$("presentBtn").click()});
 }
 function setOptions(id,values,placeholder){let el=$(id),old=el.value;el.innerHTML=`<option value="">${placeholder}</option>`;values.forEach(v=>{let o=document.createElement("option");o.value=v;o.textContent=v;el.appendChild(o)});if(values.includes(old))el.value=old}
 function initOptions(){setOptions("plantFilter",uniq(all,"plant"),"All plants / projects");setOptions("supplierFilter",uniq(all,"supplier"),"All suppliers");setOptions("materialFilter",uniq(all,"item"),"All materials");setOptions("groupFilter",uniq(all,"group"),"All item groups");setOptions("statusFilter",uniq(all,"status"),"All statuses")}
-function setDates(){let ds=all.map(r=>r.date).filter(Boolean).sort((a,b)=>a-b);if(ds.length){$("fromDate").value=ds[0].toISOString().slice(0,10);$("toDate").value=ds[ds.length-1].toISOString().slice(0,10)}}
+function setDates(){let ds=all.map(r=>r.date).filter(Boolean).sort((a,b)=>a-b);if(ds.length){$("fromDate").value=iso(ds[0]);$("toDate").value=iso(ds[ds.length-1])}}
 function applyFilters(){
  let from=$("fromDate").value?new Date($("fromDate").value+"T00:00:00"):null,to=$("toDate").value?new Date($("toDate").value+"T23:59:59"):null;
  if(from&&to&&from>to){$("uploadStatus").textContent="Date range error: From date must be before To date.";return}
@@ -244,9 +296,9 @@ function materialStats(data){
 function tableRows(id,rows){$(id).innerHTML=rows||'<tr><td colspan="12" class="empty">No records for this selection.</td></tr>'}
 function render(){
  let total=sum(filtered,"amount"),pending=filtered.filter(r=>/pending|draft|verification|hold/i.test(r.status)).length,grns=new Set(filtered.map(r=>r.grn).filter(Boolean)).size;
- let qFields=["grn","date","plant","supplier","item","qty","rate","amount","status"],filled=filtered.reduce((s,r)=>s+qFields.filter(k=>r[k]!==""&&r[k]!==null&&r[k]!==undefined&&!(typeof r[k]==="number"&&r[k]===0)).length,0),0);
+ let qFields=["grn","date","plant","supplier","item","qty","rate","amount","status"],filled=filtered.reduce((s,r)=>s+qFields.filter(k=>r[k]!==""&&r[k]!==null&&r[k]!==undefined&&!(typeof r[k]==="number"&&r[k]===0)).length,0);
  let quality=filtered.length?Math.round(filled/(filtered.length*qFields.length)*100):0;
- $("kValue").textContent=money(total);$("kGrn").textContent=fmt(grns);$("kLines").textContent=fmt(filtered.length);$("kPending").textContent=fmt(pending);$("kSuppliers").textContent=fmt(uniq(filtered,"supplier").length);$("kPlants").textContent=fmt(uniq(filtered,"plant").length);$("kWeighted").textContent=money(weighted(filtered));$("kQuality").textContent=quality+"%";$("filterCount").textContent=fmt(filtered.length)+" filtered rows";
+ countUp("kValue",total,money);countUp("kGrn",grns,fmt);countUp("kLines",filtered.length,fmt);countUp("kPending",pending,fmt);countUp("kSuppliers",uniq(filtered,"supplier").length,fmt);countUp("kPlants",uniq(filtered,"plant").length,fmt);countUp("kWeighted",weighted(filtered),money);countUp("kQuality",quality,v=>Math.round(v)+"%");$("filterCount").textContent=fmt(filtered.length)+" filtered rows";
  if(!window.Chart){$("uploadStatus").textContent="Chart library unavailable. Check internet connection.";return}
  destroyCharts();
 
@@ -254,7 +306,7 @@ function render(){
  let mkeys=Object.keys(months).sort(),mlabel=mkeys.map(k=>{let [y,m]=k.split("-");return new Date(+y,+m-1,1).toLocaleDateString("en-IN",{month:"short",year:"2-digit"})}),mvals=mkeys.map(k=>months[k]);
  draw("monthlyChart","line",mlabel,mvals,{money:true});
  let growth=mvals.map((v,i)=>i&&mvals[i-1]?((v-mvals[i-1])/mvals[i-1])*100:0);
- draw("growthChart","bar",mlabel,growth,{colors:growth.map(v=>v<0?"#ff7188":"#43d9b5")});
+ draw("growthChart","bar",mlabel,growth,{colors:growth.map(v=>v<0?"#e11d48":"#16a34a")});
 
  let ms=materialStats(filtered).sort((a,b)=>b.weighted-a.weighted).slice(0,12);
  draw("rateChart","bar",ms.map(x=>x.name),ms.map(x=>x.weighted),{horizontal:true,money:true});
@@ -280,15 +332,14 @@ function render(){
  let pend=filtered.filter(r=>/pending|draft|verification|hold/i.test(r.status)),age={"0–7 days":0,"8–15 days":0,"16–30 days":0,"31–60 days":0,"60+ days":0};
  pend.forEach(r=>{if(!r.date)return;let d=Math.max(0,Math.floor((now-r.date)/86400000)),b=d<=7?"0–7 days":d<=15?"8–15 days":d<=30?"16–30 days":d<=60?"31–60 days":"60+ days";age[b]++});
  draw("ageChart","bar",Object.keys(age),Object.values(age),{colors:PALETTE});
- let daily={};filtered.forEach(r=>{if(r.date){let k=r.date.toISOString().slice(0,10);daily[k]??=new Set();if(r.grn)daily[k].add(r.grn)}});
+ let daily={};filtered.forEach(r=>{if(r.date){let k=iso(r.date);daily[k]??=new Set();if(r.grn)daily[k].add(r.grn)}});
  let dk=Object.keys(daily).sort().slice(-45);draw("dailyChart","line",dk.map(k=>k.slice(5)),dk.map(k=>daily[k].size));
- let challan=sum(filtered,"challanQty"),received=sum(filtered,"qty");draw("quantityChart","bar",["Challan Qty","Received Qty","Difference"],[challan,received,received-challan],{colors:["#68aaff","#43d9b5","#ffbd70"]});
+ let challan=sum(filtered,"challanQty"),received=sum(filtered,"qty");draw("quantityChart","bar",["Challan Qty","Received Qty","Difference"],[challan,received,received-challan],{colors:["#2563eb","#16a34a","#f59e0b"]});
 
  let groups=group(filtered,"group");draw("materialSpendChart","doughnut",groups.slice(0,10).map(x=>x[0]),groups.slice(0,10).map(x=>x[1]),{legend:true});
  let gq=group(filtered,"group",r=>r.qty);draw("materialQtyChart","bar",gq.slice(0,10).map(x=>x[0]),gq.slice(0,10).map(x=>x[1]),{horizontal:true});
  let topGroups=groups.slice(0,6).map(x=>x[0]),topPlants=uniq(filtered,"plant").slice(0,8);
- let heatLabels=[],heatValues=[];topPlants.forEach(p=>topGroups.forEach(g=>{heatLabels.push(p+" / "+g);heatValues.push(filtered.filter(r=>r.plant===p&&r.group===g).reduce((s,r)=>s+r.amount,0))}));
- draw("plantMaterialChart","bar",heatLabels,heatValues,{horizontal:true,money:true});
+ stacked("plantMaterialChart",filtered,topPlants,topGroups);
 
  let itemSpend=group(filtered,"item").slice(0,20),grand=itemSpend.reduce((s,x)=>s+x[1],0),cum=0,pareto=itemSpend.map(x=>{cum+=x[1];return grand?cum/grand*100:0});
  draw("paretoChart","line",itemSpend.map(x=>x[0]),pareto);
@@ -313,7 +364,7 @@ function render(){
   `Largest material group: <b>${safe(topMat?.[0]||"N/A")}</b> at <b>${money(topMat?.[1]||0)}</b>.`,
   `Weighted average rate: <b>${money(weighted(filtered))}</b> per received quantity unit.`,
   `Quantity mismatch: <b>${fmt(mismatch.length)}</b> of <b>${fmt(varianceRows.length)}</b> rows with challan / received quantities.`,
-  `Pending or draft lines: <b>${fmt(pending.length)}</b>. These are status-text based.`,
+  `Pending or draft lines: <b>${fmt(pending)}</b>. These are status-text based.`,
   `Data completeness: <b>${quality}%</b>. Review flagged records before management circulation.`
  ];
  $("managementInsights").innerHTML=insight.map(x=>"• "+x).join("<br>");
@@ -342,7 +393,7 @@ async function loadFile(file){
 }
 function csvDownload(data,filename){
  let headers=["GRN NO","GRN Date","Project Name","Supplier Name","Godown Name","Challan No","Challan Date","Vehicle No","PO No","Item Group","Item Desc","Item Brand","Unit","GRN Balance Qty","Challan Qty","Received Qty","PO Rate","Total Amt","Status"];
- let lines=data.map(r=>[r.grn,r.date?.toISOString().slice(0,10),r.plant,r.supplier,r.godown,r.challan,r.challanDate?.toISOString().slice(0,10),r.vehicle,r.po,r.group,r.item,r.brand,r.unit,r.balance,r.challanQty,r.qty,r.rate,r.amount,r.status]);
+ let lines=data.map(r=>[r.grn,iso(r.date),r.plant,r.supplier,r.godown,r.challan,iso(r.challanDate),r.vehicle,r.po,r.group,r.item,r.brand,r.unit,r.balance,r.challanQty,r.qty,r.rate,r.amount,r.status]);
  let csv=[headers,...lines].map(row=>row.map(v=>'"'+String(v??"").replace(/"/g,'""')+'"').join(",")).join("\r\n");
  let blob=new Blob(["\uFEFF"+csv],{type:"text/csv;charset=utf-8"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=filename;a.click();URL.revokeObjectURL(url);
 }
@@ -350,7 +401,30 @@ function exportExceptions(){
  let d=filtered.filter(r=>!r.vehicle||!r.po||!r.supplier||!r.date||r.rate<=0||((r.qty||r.challanQty)&&Math.abs(r.qty-r.challanQty)>.00001));
  csvDownload(d,"PRVN_GRN_Exceptions.csv");
 }
+async function downloadPdf(){
+ const btn=$("downloadPdf");
+ if(!window.html2canvas||!window.jspdf){alert("PDF library did not load. Check your internet connection, or use Print and choose Save as PDF.");return}
+ btn.disabled=true;btn.textContent="Preparing PDF…";document.body.classList.add("pdf");
+ try{
+  await new Promise(r=>setTimeout(r,1500));
+  const pdf=new jspdf.jsPDF("l","mm","a4"),W=281,H=194;let y=8,title=null;
+  const blocks=[...document.querySelector(".main").children].filter(el=>el.matches(".heading,.sectiontitle,.kpis,.grid,section.panel")&&el.id!=="records"&&!el.querySelector("#recordTable"));
+  const shot=el=>html2canvas(el,{scale:1.6,backgroundColor:"#ffffff"});
+  for(const el of blocks){
+   if(el.matches(".sectiontitle")){title=el.id==="records"?null:el;continue}
+   const parts=[];if(title){parts.push(await shot(title));title=null}parts.push(await shot(el));
+   const size=parts.map(c=>[W,c.height*W/c.width]),need=size.reduce((a,x)=>a+x[1]+3,0),k=Math.min(1,(H-3*parts.length)/(need-3*parts.length));
+   if(y+Math.min(need,H)>202){pdf.addPage();y=8}
+   parts.forEach((c,i)=>{const w=size[i][0]*k,h=size[i][1]*k;pdf.addImage(c.toDataURL("image/jpeg",.92),"JPEG",8+(W-w)/2,y,w,h);y+=h+3});
+  }
+  const n=pdf.getNumberOfPages();for(let i=1;i<=n;i++){pdf.setPage(i);pdf.setFontSize(8);pdf.text("Page "+i+" of "+n,289,206,{align:"right"})}
+  pdf.save("Procurement_Report_"+iso(new Date())+".pdf");
+ }catch(e){alert("PDF could not be created: "+e.message)}
+ finally{document.body.classList.remove("pdf");btn.disabled=false;btn.textContent="Download PDF"}
+}
 function start(){
+ $("downloadPdf").addEventListener("click",downloadPdf);
+ extras();
  all=demoData();initOptions();setDates();applyFilters();
  $("fileInput").addEventListener("change",e=>loadFile(e.target.files[0]));
  const dz=$("dropzone");["dragenter","dragover"].forEach(ev=>dz.addEventListener(ev,e=>{e.preventDefault();dz.classList.add("drag")}));["dragleave","drop"].forEach(ev=>dz.addEventListener(ev,e=>{e.preventDefault();dz.classList.remove("drag")}));dz.addEventListener("drop",e=>loadFile(e.dataTransfer.files[0]));
