@@ -2,643 +2,229 @@
 (() => {
   "use strict";
 
-  // ==========================================
-  // PRVN ULTRA MUSIC PLAYER
-  // Complete replacement version
-  // ==========================================
+  // PRVN MINI MUSIC PLAYER
+  if (window.__PRVN_MINI_MUSIC__) return;
+  window.__PRVN_MINI_MUSIC__ = true;
 
-  if (window.__PRVN_ULTRA_MUSIC__) return;
-  window.__PRVN_ULTRA_MUSIC__ = true;
+  const AUDIO_URL = "/assets/music/corporate.mp3";
 
-  const CONFIG = {
-    audio: "/assets/music/corporate.mp3",
-    enabledKey: "prvnMusicEnabled",
-    volumeKey: "prvnMusicVolume",
-    defaultVolume: 20,
-    equalizerBars: 32
-  };
-
-  // ==========================================
-  // STORAGE
-  // ==========================================
-
-  function getSaved(key, fallback) {
-    try {
-      const value = localStorage.getItem(key);
-      return value === null ? fallback : value;
-    } catch {
-      return fallback;
-    }
-  }
-
-  function save(key, value) {
-    try {
-      localStorage.setItem(key, String(value));
-    } catch {}
-  }
-
-  const savedVolume = Number(
-    getSaved(CONFIG.volumeKey, CONFIG.defaultVolume)
-  );
-
-  // ==========================================
-  // AUDIO
-  // ==========================================
-
-  const audio = new Audio(CONFIG.audio);
+  const audio = new Audio(AUDIO_URL);
   audio.loop = true;
-  audio.preload = "auto";
-  audio.volume = Math.max(
-    0,
-    Math.min(
-      100,
-      Number.isFinite(savedVolume)
-        ? savedVolume
-        : CONFIG.defaultVolume
-    )
-  ) / 100;
+  audio.preload = "none";
+  audio.volume = 0.20;
 
-  // ==========================================
-  // REMOVE OLD PLAYER
-  // ==========================================
-
-  document.getElementById("prvn-music")?.remove();
-  document.getElementById("prvn-music-launcher")?.remove();
-  document.getElementById("prvn-ultra-style")?.remove();
-
-  // ==========================================
-  // PREMIUM CSS
-  // ==========================================
+  // Remove previous player if present
+  document.getElementById("prvn-mini-style")?.remove();
+  document.getElementById("prvn-mini-widget")?.remove();
 
   const style = document.createElement("style");
-  style.id = "prvn-ultra-style";
+  style.id = "prvn-mini-style";
 
   style.textContent = `
-    #prvn-music,
-    #prvn-music *,
-    #prvn-music-launcher {
+    #prvn-mini-widget,
+    #prvn-mini-widget * {
       box-sizing: border-box;
     }
 
-    #prvn-music {
-      --lime: #b7ef45;
-      --lime-light: #e1ff9d;
-
+    #prvn-mini-widget {
       position: fixed;
-      left: 10px;
-      bottom: 10px;
+      left: 15px;
+      bottom: 15px;
       z-index: 999999;
-
-      width: 90px;
-      max-width: calc(100vw - 24px);
-      padding: 17px;
-
-      overflow: hidden;
-      isolation: isolate;
-
-      color: #fff;
-      font-family: inherit;
-
-      background:
-        radial-gradient(
-          circle at 10% 0%,
-          rgba(183,239,69,.17),
-          transparent 45%
-        ),
-        radial-gradient(
-          circle at 100% 100%,
-          rgba(39,150,98,.15),
-          transparent 45%
-        ),
-        rgba(12,20,17,.97);
-
-      border: 1px solid rgba(183,239,69,.4);
-      border-radius: 23px;
-
-      backdrop-filter: blur(24px);
-      -webkit-backdrop-filter: blur(24px);
-
-      box-shadow:
-        0 0 15px rgba(183,239,69,.15),
-        0 0 40px rgba(183,239,69,.12),
-        0 20px 65px rgba(0,0,0,.5);
-
-      animation: prvn-enter .7s cubic-bezier(.2,.8,.2,1);
-      transition: opacity .3s, transform .3s;
+      font-family: Arial, sans-serif;
     }
 
-    #prvn-music::before {
-      content: "";
-      position: absolute;
-      inset: -100%;
-      z-index: -1;
-      pointer-events: none;
-      background: linear-gradient(
-        120deg,
-        transparent 40%,
-        rgba(183,239,69,.12),
-        transparent 60%
-      );
-      animation: prvn-shine 7s linear infinite;
-    }
+    /* TINY FLOATING BUTTON */
 
-    @keyframes prvn-enter {
-      from {
-        opacity: 0;
-        transform: translate(-35px,35px) scale(.85);
-      }
-      to {
-        opacity: 1;
-        transform: translate(0) scale(1);
-      }
-    }
-
-    @keyframes prvn-shine {
-      from { transform: translateX(-30%); }
-      to { transform: translateX(30%); }
-    }
-
-    @keyframes prvn-glow {
-      0%,100% {
-        box-shadow:
-          0 0 15px rgba(183,239,69,.15),
-          0 20px 65px rgba(0,0,0,.5);
-      }
-      50% {
-        box-shadow:
-          0 0 32px rgba(183,239,69,.35),
-          0 20px 65px rgba(0,0,0,.5);
-      }
-    }
-
-    @keyframes prvn-float {
-      0%,100% { transform: translateY(0); }
-      50% { transform: translateY(-5px); }
-    }
-
-    @keyframes prvn-spin {
-      to { transform: rotate(360deg); }
-    }
-
-    @keyframes prvn-ripple {
-      from { transform: scale(.7); opacity: .9; }
-      to { transform: scale(2.5); opacity: 0; }
-    }
-
-    @keyframes prvn-bars {
-      from { height: 3px; }
-      to { height: var(--bar-height); }
-    }
-
-    @keyframes prvn-particle {
-      0% {
-        transform: translateY(0) scale(.5);
-        opacity: 0;
-      }
-      20% { opacity: .9; }
-      100% {
-        transform: translateY(-75px) scale(1.2);
-        opacity: 0;
-      }
-    }
-
-    @keyframes prvn-pulse {
-      0%,100% {
-        opacity: .5;
-        transform: scale(.9);
-      }
-      50% {
-        opacity: 1;
-        transform: scale(1.2);
-      }
-    }
-
-    #prvn-music.playing {
-      animation: prvn-glow 3s ease-in-out infinite;
-    }
-
-    #prvn-music button {
-      font: inherit;
-      border: 0;
-      cursor: pointer;
-      -webkit-tap-highlight-color: transparent;
-    }
-
-    #prvn-music button:focus-visible,
-    #prvn-music-launcher:focus-visible {
-      outline: 2px solid var(--lime);
-      outline-offset: 4px;
-    }
-
-    #prvn-music .top {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      position: relative;
-      z-index: 2;
-    }
-
-    #prvn-music .brand-icon {
-      width: 20px;
-      height: 20px;
-      display: grid;
-      place-items: center;
-      flex-shrink: 0;
-      font-size: 23px;
-      color: var(--lime);
-      background: rgba(183,239,69,.13);
-      border: 1px solid rgba(183,239,69,.3);
-      border-radius: 14px;
-      animation: prvn-float 3s ease-in-out infinite;
-    }
-
-    #prvn-music .brand-info {
-      flex: 1;
-      min-width: 0;
-    }
-
-    #prvn-music .brand-name {
-      font-size: 13px;
-      font-weight: 900;
-      letter-spacing: 1.5px;
-    }
-
-    #prvn-music .brand-sub {
-      color: #a5b0a4;
-      font-size: 10px;
-      margin-top: 4px;
-    }
-
-    #prvn-music .icon-button {
-      background: transparent;
-      color: #9aa798;
-      font-size: 20px;
-      width: 25px;
-      height: 28px;
-      border-radius: 8px;
-    }
-
-    #prvn-music .icon-button:hover {
-      color: var(--lime);
-      background: rgba(183,239,69,.1);
-    }
-
-    #prvn-music .visual {
-      height: 40px;
-      position: relative;
-      overflow: hidden;
+    #prvn-mini-toggle {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      border: 1px solid rgba(183,239,69,.65);
+      background: #142119;
+      color: #b7ef45;
       display: flex;
       align-items: center;
       justify-content: center;
-      margin: 15px 0 12px;
-      border-radius: 18px;
-      border: 1px solid rgba(255,255,255,.06);
-      background: rgba(255,255,255,.025);
+      cursor: pointer;
+      box-shadow: 0 0 15px rgba(183,239,69,.25);
+      transition: transform .3s, box-shadow .3s;
+      position: relative;
     }
 
-    #prvn-music .visual::before {
+    #prvn-mini-toggle:hover {
+      transform: scale(1.12);
+      box-shadow: 0 0 23px rgba(183,239,69,.55);
+    }
+
+    #prvn-mini-toggle::before {
       content: "";
       position: absolute;
-      width: 40px;
-      height: 40px;
-      background: rgba(183,239,69,.12);
-      filter: blur(40px);
+      inset: -4px;
+      border: 1px solid rgba(183,239,69,.45);
       border-radius: 50%;
+      animation: prvn-ring 2.5s infinite;
     }
 
-    #prvn-music .vinyl {
-      width: 33px;
-      height: 33px;
-      position: absolute;
-      border-radius: 50%;
-      display: grid;
-      place-items: center;
-      background: repeating-radial-gradient(
-        circle,
-        #202c22 0,
-        #111a14 3px,
-        #344432 5px
-      );
-      border: 3px solid #43533c;
-      box-shadow: 0 0 22px rgba(183,239,69,.2);
+    @keyframes prvn-ring {
+      0% { transform: scale(.85); opacity: .8; }
+      100% { transform: scale(1.55); opacity: 0; }
     }
 
-    #prvn-music .vinyl::before {
-      content: "";
-      width: 26px;
-      height: 26px;
-      border-radius: 50%;
-      background: linear-gradient(135deg,#e5ff9d,#80b82c);
-      border: 3px solid #182219;
-    }
-
-    #prvn-music.playing .vinyl {
-      animation: prvn-spin 5s linear infinite;
-    }
-
-    #prvn-music .visualizer {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      pointer-events: none;
-      z-index: 1;
-    }
-
-    #prvn-music .equalizer {
-      position: absolute;
-      bottom: 12px;
+    .prvn-mini-bars {
       display: flex;
       align-items: center;
-      gap: 3px;
-      height: 28px;
-      z-index: 2;
+      justify-content: center;
+      gap: 2px;
+      height: 17px;
     }
 
-    #prvn-music .equalizer span {
-      width: 3px;
-      height: 3px;
-      border-radius: 5px;
-      background: var(--lime);
-      box-shadow: 0 0 7px rgba(183,239,69,.5);
+    .prvn-mini-bars span {
+      display: block;
+      width: 2px;
+      height: 5px;
+      border-radius: 4px;
+      background: #b7ef45;
     }
 
-    #prvn-music.playing .equalizer span {
-      animation: prvn-bars .55s ease-in-out infinite alternate;
+    #prvn-mini-widget.is-playing .prvn-mini-bars span {
+      animation: prvn-equalize .65s ease-in-out infinite alternate;
     }
 
-    #prvn-music .equalizer span:nth-child(3n) {
-      animation-delay: -.2s;
+    .prvn-mini-bars span:nth-child(2) { animation-delay: .2s; }
+    .prvn-mini-bars span:nth-child(3) { animation-delay: .4s; }
+    .prvn-mini-bars span:nth-child(4) { animation-delay: .15s; }
+    .prvn-mini-bars span:nth-child(5) { animation-delay: .3s; }
+
+    @keyframes prvn-equalize {
+      from { height: 3px; }
+      to { height: 16px; }
     }
 
-    #prvn-music .equalizer span:nth-child(3n + 1) {
-      animation-delay: -.4s;
-    }
+    /* SMALL CONTROL PANEL */
 
-    #prvn-music .equalizer span:nth-child(3n + 2) {
-      animation-delay: -.1s;
-    }
-
-    #prvn-music .particles {
+    #prvn-mini-panel {
       position: absolute;
-      inset: 0;
-      pointer-events: none;
-    }
+      left: 0;
+      bottom: 50px;
+      width: 215px;
+      padding: 13px;
+      border-radius: 15px;
+      color: white;
+      background: rgba(12,20,17,.97);
+      border: 1px solid rgba(183,239,69,.35);
+      box-shadow: 0 12px 40px rgba(0,0,0,.4);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
 
-    #prvn-music .particles span {
-      position: absolute;
-      bottom: 0;
-      color: var(--lime);
       opacity: 0;
+      visibility: hidden;
+      transform: translateY(10px) scale(.95);
+      transform-origin: bottom left;
+      transition: .25s ease;
     }
 
-    #prvn-music.playing .particles span {
-      animation: prvn-particle 4s linear infinite;
+    #prvn-mini-widget.panel-open #prvn-mini-panel {
+      opacity: 1;
+      visibility: visible;
+      transform: translateY(0) scale(1);
     }
 
-    #prvn-music .particles span:nth-child(1) {
-      left: 12%;
-      animation-delay: 0s;
-    }
-
-    #prvn-music .particles span:nth-child(2) {
-      left: 32%;
-      animation-delay: 1s;
-    }
-
-    #prvn-music .particles span:nth-child(3) {
-      left: 68%;
-      animation-delay: 2s;
-    }
-
-    #prvn-music .particles span:nth-child(4) {
-      left: 87%;
-      animation-delay: .5s;
-    }
-
-    #prvn-music .now-playing {
+    .prvn-mini-header {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
-      margin: 12px 0;
+      margin-bottom: 12px;
     }
 
-    #prvn-music .track-name {
+    .prvn-mini-title {
       font-size: 11px;
       font-weight: 800;
-      letter-spacing: .8px;
+      letter-spacing: 1.5px;
+      color: #b7ef45;
     }
 
-    #prvn-music .track-sub {
+    #prvn-mini-close {
+      border: 0;
+      background: transparent;
+      color: #aab5a9;
+      font-size: 19px;
+      cursor: pointer;
+    }
+
+    .prvn-mini-track {
+      font-size: 11px;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .prvn-mini-sub {
       font-size: 9px;
-      color: #9ca89b;
-      margin-top: 4px;
+      color: #94a394;
+      margin-bottom: 13px;
     }
 
-    #prvn-music .status {
-      font-size: 8px;
-      color: #a7b49e;
-      letter-spacing: .5px;
-      white-space: nowrap;
-    }
-
-    #prvn-music .status-dot {
-      display: inline-block;
-      width: 6px;
-      height: 6px;
-      border-radius: 50%;
-      background: #788574;
-      margin-right: 4px;
-    }
-
-    #prvn-music.playing .status-dot {
-      background: var(--lime);
-      box-shadow: 0 0 8px var(--lime);
-      animation: prvn-pulse 1s infinite;
-    }
-
-    #prvn-music .controls {
+    .prvn-mini-controls {
       display: flex;
       align-items: center;
-      gap: 13px;
+      gap: 11px;
     }
 
-    #prvn-music .play-button {
-      width: 49px;
-      height: 49px;
+    #prvn-mini-play {
+      width: 35px;
+      height: 35px;
       flex-shrink: 0;
-      position: relative;
-      display: grid;
-      place-items: center;
+      border: 0;
       border-radius: 50%;
-      color: #15200d;
-      font-size: 20px;
-      font-weight: 900;
-      background: linear-gradient(145deg,#e2ff9b,#a5e33b);
-      box-shadow: 0 0 20px rgba(183,239,69,.35);
-      transition: transform .25s,box-shadow .25s;
+      background: linear-gradient(135deg,#e3ff9d,#a5e33b);
+      color: #17210e;
+      font-size: 15px;
+      font-weight: bold;
+      cursor: pointer;
+      box-shadow: 0 0 13px rgba(183,239,69,.25);
     }
 
-    #prvn-music .play-button:hover {
-      transform: scale(1.1);
-      box-shadow: 0 0 32px rgba(183,239,69,.6);
-    }
-
-    #prvn-music .play-button:active {
-      transform: scale(.92);
-    }
-
-    #prvn-music .ripple {
-      position: absolute;
-      inset: 0;
-      border: 2px solid var(--lime);
-      border-radius: 50%;
-      animation: prvn-ripple .7s forwards;
-      pointer-events: none;
-    }
-
-    #prvn-music .volume-area {
+    .prvn-mini-volume {
       flex: 1;
       min-width: 0;
     }
 
-    #prvn-music .volume-heading {
+    .prvn-mini-volume-label {
       display: flex;
       justify-content: space-between;
       font-size: 9px;
-      letter-spacing: .8px;
-      color: #a6b0a5;
-      margin-bottom: 9px;
+      color: #aab5a9;
+      margin-bottom: 7px;
     }
 
-    #prvn-music .volume-value {
-      color: var(--lime);
-      font-weight: 800;
-    }
-
-    #prvn-music input[type=range] {
-      display: block;
+    #prvn-mini-volume {
       width: 100%;
-      height: 5px;
+      height: 4px;
       margin: 0;
-      accent-color: var(--lime);
+      accent-color: #b7ef45;
       cursor: pointer;
     }
 
-    #prvn-music .error-message {
-      display: none;
-      color: #ff9e92;
-      font-size: 10px;
-      margin-top: 10px;
-      line-height: 1.5;
-    }
-
-    #prvn-music.error .error-message {
-      display: block;
-    }
-
-    #prvn-music .extra-panel {
-      display: none;
-      margin-top: 14px;
-      padding-top: 13px;
-      border-top: 1px solid rgba(255,255,255,.09);
-    }
-
-    #prvn-music.expanded .extra-panel {
-      display: block;
-      animation: prvn-enter .35s ease;
-    }
-
-    #prvn-music .extra-title {
+    #prvn-mini-status {
       font-size: 9px;
-      color: #aab6a8;
-      letter-spacing: 1px;
-      margin-bottom: 8px;
+      color: #9ba99a;
+      margin-top: 12px;
     }
 
-    #prvn-music .extra-info {
-      display: flex;
-      justify-content: space-between;
-      font-size: 10px;
-      color: #d4e1d1;
-    }
-
-    #prvn-music .footer {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      border-top: 1px solid rgba(255,255,255,.08);
-      padding-top: 12px;
-      margin-top: 14px;
-      font-size: 9px;
-      color: #8f9b8e;
-      letter-spacing: .6px;
-    }
-
-    #prvn-music .footer-brand {
-      color: var(--lime);
-      font-weight: 900;
-    }
-
-    #prvn-music-launcher {
-      position: fixed;
-      left: 22px;
-      bottom: 22px;
-      z-index: 999998;
-      display: none;
-      place-items: center;
-      width: 54px;
-      height: 54px;
-      border-radius: 50%;
+    #prvn-mini-widget.is-playing #prvn-mini-status {
       color: #b7ef45;
-      background: #17251b;
-      border: 1px solid rgba(183,239,69,.55);
-      box-shadow: 0 0 25px rgba(183,239,69,.3);
-      font-size: 24px;
-      cursor: pointer;
-      animation: prvn-glow 3s infinite;
     }
 
-    #prvn-music-launcher.visible {
-      display: grid;
-      animation: prvn-enter .4s ease;
-    }
-/* SMALL FLOATING MUSIC MODE */
-#prvn-music {
-  display: none;
-}
-
-#prvn-music-launcher {
-  display: grid;
-  width: 42px;
-  height: 42px;
-  left: 16px;
-  bottom: 16px;
-  font-size: 19px;
-}
-
-#prvn-music-launcher.visible {
-  display: grid;
-}
     @media(max-width:480px) {
-      #prvn-music {
+      #prvn-mini-widget {
         left: 12px;
         bottom: 12px;
-        width: min(190px,calc(100vw - 24px));
-        padding: 14px;
-      }
-
-      #prvn-music-launcher {
-        left: 14px;
-        bottom: 14px;
       }
     }
 
     @media(prefers-reduced-motion:reduce) {
-      #prvn-music,
-      #prvn-music *,
-      #prvn-music-launcher {
+      #prvn-mini-widget *,
+      #prvn-mini-widget *::before {
         animation: none !important;
         transition: none !important;
       }
@@ -647,436 +233,111 @@
 
   document.head.appendChild(style);
 
-  // ==========================================
-  // PLAYER HTML
-  // ==========================================
+  // CREATE PLAYER
 
-  const player = document.createElement("div");
-  player.id = "prvn-music";
+  const widget = document.createElement("div");
+  widget.id = "prvn-mini-widget";
 
-  const bars = Array.from(
-    { length: CONFIG.equalizerBars },
-    (_, i) =>
-      `<span style="--bar-height:${7 + (i * 7) % 20}px"></span>`
-  ).join("");
-
-  player.innerHTML = `
-    <div class="top">
-      <div class="brand-icon">♫</div>
-
-      <div class="brand-info">
-        <div class="brand-name">PRVN AUDIO</div>
-        <div class="brand-sub">Premium Focus Experience</div>
+  widget.innerHTML = `
+    <div id="prvn-mini-panel">
+      <div class="prvn-mini-header">
+        <span class="prvn-mini-title">PRVN AUDIO</span>
+        <button id="prvn-mini-close" aria-label="Close">×</button>
       </div>
 
-      <button class="icon-button expand"
-        type="button"
-        aria-label="Expand player">⌃</button>
+      <div class="prvn-mini-track">CORPORATE FOCUS</div>
+      <div class="prvn-mini-sub">Instrumental • Premium Audio</div>
 
-      <button class="icon-button minimize"
-        type="button"
-        aria-label="Minimize player">×</button>
-    </div>
+      <div class="prvn-mini-controls">
+        <button id="prvn-mini-play" aria-label="Play music">▶</button>
 
-    <div class="visual">
-      <canvas class="visualizer"></canvas>
-      <div class="vinyl"></div>
-
-      <div class="particles">
-        <span>♫</span>
-        <span>✦</span>
-        <span>♪</span>
-        <span>✧</span>
-      </div>
-
-      <div class="equalizer">${bars}</div>
-    </div>
-
-    <div class="now-playing">
-      <div>
-        <div class="track-name">CORPORATE FOCUS</div>
-        <div class="track-sub">Instrumental • PRVN</div>
-      </div>
-
-      <div class="status">
-        <span class="status-dot"></span>
-        <span class="status-text">READY</span>
-      </div>
-    </div>
-
-    <div class="controls">
-      <button class="play-button"
-        type="button"
-        aria-label="Play music">▶</button>
-
-      <div class="volume-area">
-        <div class="volume-heading">
-          <span>VOLUME</span>
-          <span class="volume-value">20%</span>
+        <div class="prvn-mini-volume">
+          <div class="prvn-mini-volume-label">
+            <span>VOLUME</span>
+            <span id="prvn-mini-volume-value">20%</span>
+          </div>
+          <input id="prvn-mini-volume"
+                 type="range"
+                 min="0"
+                 max="100"
+                 value="20"
+                 aria-label="Volume">
         </div>
-
-        <input class="volume"
-          type="range"
-          min="0"
-          max="100"
-          value="${Math.round(audio.volume * 100)}"
-          aria-label="Music volume">
       </div>
+
+      <div id="prvn-mini-status">● READY TO PLAY</div>
     </div>
 
-    <div class="error-message"></div>
-
-    <div class="extra-panel">
-      <div class="extra-title">AUDIO EXPERIENCE</div>
-      <div class="extra-info">
-        <span>Audio Visualizer</span>
-        <span>PRVN ULTRA</span>
-      </div>
-    </div>
-
-    <div class="footer">
-      <span class="footer-status">READY TO PLAY</span>
-      <span class="footer-brand">✦ PRVN</span>
-    </div>
+    <button id="prvn-mini-toggle" aria-label="Open music player">
+      <span class="prvn-mini-bars">
+        <span></span><span></span><span></span>
+        <span></span><span></span>
+      </span>
+    </button>
   `;
 
-  const launcher = document.createElement("button");
-  launcher.id = "prvn-music-launcher";
-  launcher.type = "button";
-  launcher.textContent = "♫";
-  launcher.setAttribute("aria-label", "Open music player");
+  document.body.appendChild(widget);
 
-  document.body.appendChild(player);
-  document.body.appendChild(launcher);
+  const toggle = widget.querySelector("#prvn-mini-toggle");
+  const close = widget.querySelector("#prvn-mini-close");
+  const play = widget.querySelector("#prvn-mini-play");
+  const volume = widget.querySelector("#prvn-mini-volume");
+  const volumeValue = widget.querySelector("#prvn-mini-volume-value");
+  const status = widget.querySelector("#prvn-mini-status");
 
-  // ==========================================
-  // ELEMENT REFERENCES
-  // ==========================================
+  // OPEN / CLOSE PANEL
 
-  const $ = selector => player.querySelector(selector);
-
-  const playButton = $(".play-button");
-  const volume = $(".volume");
-  const volumeValue = $(".volume-value");
-  const status = $(".status-text");
-  const footer = $(".footer-status");
-  const canvas = $(".visualizer");
-
-  const ctx = canvas.getContext
-    ? canvas.getContext("2d")
-    : null;
-
-  // ==========================================
-  // AUDIO VISUALIZER
-  // ==========================================
-
-  let audioContext = null;
-  let analyser = null;
-  let source = null;
-  let frequencyData = null;
-  let animationFrame = null;
-  let visualizerReady = false;
-
-  function setupVisualizer() {
-    if (visualizerReady) return;
-
-    const AudioContextClass =
-      window.AudioContext || window.webkitAudioContext;
-
-    if (!AudioContextClass) return;
-
-    try {
-      audioContext = new AudioContextClass();
-
-      analyser = audioContext.createAnalyser();
-      analyser.fftSize = 128;
-      analyser.smoothingTimeConstant = 0.82;
-
-      source = audioContext.createMediaElementSource(audio);
-
-      source.connect(analyser);
-      analyser.connect(audioContext.destination);
-
-      frequencyData = new Uint8Array(
-        analyser.frequencyBinCount
-      );
-
-      visualizerReady = true;
-
-    } catch (error) {
-      console.warn(
-        "PRVN visualizer unavailable:",
-        error
-      );
-    }
-  }
-
-  function drawVisualizer() {
-    if (!analyser || !frequencyData || !ctx) return;
-
-    const rect = canvas.getBoundingClientRect();
-    const dpr = Math.min(
-      window.devicePixelRatio || 1,
-      2
-    );
-
-    if (
-      canvas.width !== Math.round(rect.width * dpr) ||
-      canvas.height !== Math.round(rect.height * dpr)
-    ) {
-      canvas.width = Math.round(rect.width * dpr);
-      canvas.height = Math.round(rect.height * dpr);
-    }
-
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-
-    const width = rect.width;
-    const height = rect.height;
-
-    analyser.getByteFrequencyData(frequencyData);
-    ctx.clearRect(0, 0, width, height);
-
-    const count = 22;
-    const barWidth = 3;
-    const gap = 4;
-    const total = count * (barWidth + gap);
-    const start = (width - total) / 2;
-
-    for (let i = 0; i < count; i++) {
-      const value = frequencyData[i] / 255;
-      const barHeight = Math.max(2, value * 35);
-
-      const x = start + i * (barWidth + gap);
-      const y = height - 4 - barHeight;
-
-      const gradient = ctx.createLinearGradient(
-        0, y, 0, height
-      );
-
-      gradient.addColorStop(0, "#e1ff9d");
-      gradient.addColorStop(1, "#81bd32");
-
-      ctx.fillStyle = gradient;
-      ctx.shadowBlur = 9;
-      ctx.shadowColor = "rgba(183,239,69,.5)";
-
-      ctx.beginPath();
-
-      if (ctx.roundRect) {
-        ctx.roundRect(
-          x, y, barWidth, barHeight, 4
-        );
-      } else {
-        ctx.rect(
-          x, y, barWidth, barHeight
-        );
-      }
-
-      ctx.fill();
-    }
-
-    ctx.shadowBlur = 0;
-
-    animationFrame = requestAnimationFrame(
-      drawVisualizer
-    );
-  }
-
-  function stopVisualizer() {
-    if (animationFrame) {
-      cancelAnimationFrame(animationFrame);
-      animationFrame = null;
-    }
-
-    if (ctx) {
-      ctx.clearRect(
-        0,
-        0,
-        canvas.width,
-        canvas.height
-      );
-    }
-  }
-
-  // ==========================================
-  // UPDATE PLAYER
-  // ==========================================
-
-  function update() {
-    const playing = !audio.paused;
-
-    player.classList.toggle("playing", playing);
-
-    playButton.textContent = playing ? "Ⅱ" : "▶";
-
-    playButton.setAttribute(
-      "aria-label",
-      playing ? "Pause music" : "Play music"
-    );
-
-    status.textContent = playing
-      ? "NOW PLAYING"
-      : "READY";
-
-    footer.textContent = playing
-      ? "MUSIC ACTIVE"
-      : "READY TO PLAY";
-
-    if (playing && analyser && !animationFrame) {
-      drawVisualizer();
-    }
-
-    if (!playing) {
-      stopVisualizer();
-    }
-  }
-
-  function showError(message) {
-    player.classList.add("error");
-    $(".error-message").textContent = message;
-    status.textContent = "AUDIO ERROR";
-    footer.textContent = "CHECK AUDIO FILE";
-  }
-
-  // ==========================================
-  // PLAY / PAUSE
-  // ==========================================
-
-  async function toggleMusic() {
-    player.classList.remove("error");
-    $(".error-message").textContent = "";
-
-    if (!audio.paused) {
-      audio.pause();
-      save(CONFIG.enabledKey, "false");
-      update();
-      return;
-    }
-
-    try {
-      setupVisualizer();
-
-      if (
-        audioContext &&
-        audioContext.state === "suspended"
-      ) {
-        await audioContext.resume();
-      }
-
-      await audio.play();
-
-      save(CONFIG.enabledKey, "true");
-
-    } catch (error) {
-      console.error(
-        "PRVN music playback error:",
-        error
-      );
-
-      showError(
-        "Unable to play. Check corporate.mp3 and try again."
-      );
-    }
-
-    update();
-  }
-
-  playButton.addEventListener("click", () => {
-    const ripple = document.createElement("span");
-    ripple.className = "ripple";
-
-    playButton.appendChild(ripple);
-
-    setTimeout(() => ripple.remove(), 750);
-
-    toggleMusic();
+  toggle.addEventListener("click", () => {
+    widget.classList.toggle("panel-open");
   });
 
-  // ==========================================
-  // VOLUME CONTROL
-  // ==========================================
+  close.addEventListener("click", () => {
+    widget.classList.remove("panel-open");
+  });
+
+  // PLAY / PAUSE
+
+  play.addEventListener("click", async () => {
+    if (audio.paused) {
+      try {
+        await audio.play();
+      } catch (error) {
+        status.textContent = "● AUDIO FILE ERROR";
+        console.error("PRVN audio error:", error);
+      }
+    } else {
+      audio.pause();
+    }
+  });
+
+  function updatePlayer() {
+    const playing = !audio.paused;
+
+    widget.classList.toggle("is-playing", playing);
+    play.textContent = playing ? "Ⅱ" : "▶";
+    play.setAttribute("aria-label", playing ? "Pause music" : "Play music");
+    status.textContent = playing ? "● MUSIC PLAYING" : "● READY TO PLAY";
+  }
+
+  audio.addEventListener("play", updatePlayer);
+  audio.addEventListener("pause", updatePlayer);
+  audio.addEventListener("ended", updatePlayer);
+
+  audio.addEventListener("error", () => {
+    status.textContent = "● AUDIO FILE UNAVAILABLE";
+  });
+
+  // VOLUME
 
   volume.addEventListener("input", () => {
     const value = Number(volume.value);
-
     audio.volume = value / 100;
-
     volumeValue.textContent = value + "%";
-
-    save(CONFIG.volumeKey, value);
   });
 
-  // ==========================================
-  // EXPAND / COLLAPSE
-  // ==========================================
+  // INITIAL STATE
 
-  const expandButton = $(".expand");
+  updatePlayer();
 
-  expandButton.addEventListener("click", () => {
-    const expanded =
-      player.classList.toggle("expanded");
-
-    expandButton.textContent =
-      expanded ? "⌄" : "⌃";
-
-    expandButton.setAttribute(
-      "aria-label",
-      expanded ? "Collapse player" : "Expand player"
-    );
-  });
-
-  // ==========================================
-  // MINIMIZE / RESTORE
-  // ==========================================
-
-  $(".minimize").addEventListener("click", () => {
-    player.style.display = "none";
-    launcher.classList.add("visible");
-  });
-
-  launcher.addEventListener("click", () => {
-    player.style.display = "block";
-    launcher.classList.remove("visible");
-  });
-
-  // ==========================================
-  // AUDIO EVENTS
-  // ==========================================
-
-  audio.addEventListener("play", update);
-  audio.addEventListener("pause", update);
-  audio.addEventListener("ended", update);
-
-  audio.addEventListener("error", () => {
-    showError(
-      "Audio file unavailable. Check /assets/music/corporate.mp3"
-    );
-    update();
-  });
-
-  audio.addEventListener("canplay", () => {
-    player.classList.remove("error");
-  });
-
-  // ==========================================
-  // INITIAL SETTINGS
-  // ==========================================
-
-  volumeValue.textContent =
-    Math.round(audio.volume * 100) + "%";
-
-  volume.value =
-    Math.round(audio.volume * 100);
-  update();
-
-  // Start with compact floating music button
-  player.style.display = "none";
-  launcher.classList.add("visible");
-
-  // No automatic playback.
-  // Visitors must click Play.
-
-  console.log(
-    "PRVN ULTRA MUSIC PLAYER initialized successfully."
-  );
+  console.log("PRVN MINI MUSIC PLAYER loaded.");
 })();
