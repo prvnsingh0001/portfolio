@@ -284,7 +284,7 @@
     }
 
     #prvn-music .visual {
-      height: 128px;
+      height: 90px;
       position: relative;
       overflow: hidden;
       display: flex;
@@ -299,16 +299,16 @@
     #prvn-music .visual::before {
       content: "";
       position: absolute;
-      width: 130px;
-      height: 130px;
+      width: 90px;
+      height: 90px;
       background: rgba(183,239,69,.12);
       filter: blur(40px);
       border-radius: 50%;
     }
 
     #prvn-music .vinyl {
-      width: 83px;
-      height: 83px;
+      width: 53px;
+      height: 53px;
       position: absolute;
       border-radius: 50%;
       display: grid;
