@@ -2,6 +2,8 @@
 <!doctype html>
 <html lang="en" data-theme="light">
 <head>
+<link rel="stylesheet" href="/prvn-intro.css">
+<script src="/prvn-intro.js" defer></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#f5f3ed">
@@ -33,7 +35,7 @@
 --teal:#77dac3;
 --cream:#f5f3ed;
 --font-display:'Fraunces',Georgia,serif;
---font-body:'Manrope',Arial,sans-serif;
+--font-:'Manrope',Arial,sans-serif;
 --font-mono:'JetBrains Mono',monospace;
 --ease:cubic-bezier(.22,1,.36,1)
 }
@@ -50,7 +52,7 @@
 
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
-body{
+{
 margin:0;
 background:var(--paper);
 color:var(--ink);
@@ -1381,6 +1383,43 @@ will-change:auto
 </head>
 
 <body>
+<!-- PRVN CINEMATIC INTRO START -->
+
+<div id="prvn-intro">
+
+  <div class="prvn-intro-glow"></div>
+  <div class="prvn-intro-grid"></div>
+
+  <div class="prvn-orbit"></div>
+  <div class="prvn-orbit prvn-orbit-two"></div>
+
+  <div class="prvn-intro-content">
+
+    <div class="prvn-logo">PRVN</div>
+
+    <div class="prvn-line"></div>
+
+    <div class="prvn-tagline">
+      DATA • OPERATIONS • INTELLIGENCE
+    </div>
+
+    <div class="prvn-caption">
+      INITIALIZING EXPERIENCE
+    </div>
+
+    <div class="prvn-progress">
+      <span></span>
+    </div>
+
+  </div>
+
+  <button class="prvn-skip" type="button">
+    SKIP INTRO →
+  </button>
+
+</div>
+
+<!-- PRVN CINEMATIC INTRO END -->
 <a class="skip" href="#main">Skip to content</a>
 
 <header class="topbar" id="topbar">
