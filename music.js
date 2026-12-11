@@ -604,7 +604,23 @@
       display: grid;
       animation: prvn-enter .4s ease;
     }
+/* SMALL FLOATING MUSIC MODE */
+#prvn-music {
+  display: none;
+}
 
+#prvn-music-launcher {
+  display: grid;
+  width: 42px;
+  height: 42px;
+  left: 16px;
+  bottom: 16px;
+  font-size: 19px;
+}
+
+#prvn-music-launcher.visible {
+  display: grid;
+}
     @media(max-width:480px) {
       #prvn-music {
         left: 12px;
@@ -1051,8 +1067,11 @@
 
   volume.value =
     Math.round(audio.volume * 100);
-
   update();
+
+  // Start with compact floating music button
+  player.style.display = "none";
+  launcher.classList.add("visible");
 
   // No automatic playback.
   // Visitors must click Play.
@@ -1060,5 +1079,4 @@
   console.log(
     "PRVN ULTRA MUSIC PLAYER initialized successfully."
   );
-
 })();
