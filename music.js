@@ -89,7 +89,7 @@
       bottom: 22px;
       z-index: 999999;
 
-      width: 290px;
+      width: 190px;
       max-width: calc(100vw - 24px);
       padding: 17px;
 
@@ -239,8 +239,8 @@
     }
 
     #prvn-music .brand-icon {
-      width: 44px;
-      height: 44px;
+      width: 20px;
+      height: 20px;
       display: grid;
       place-items: center;
       flex-shrink: 0;
@@ -609,7 +609,7 @@
       #prvn-music {
         left: 12px;
         bottom: 12px;
-        width: min(290px,calc(100vw - 24px));
+        width: min(190px,calc(100vw - 24px));
         padding: 14px;
       }
 
