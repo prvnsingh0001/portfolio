@@ -85,11 +85,11 @@
       --lime-light: #e1ff9d;
 
       position: fixed;
-      left: 22px;
-      bottom: 22px;
+      left: 10px;
+      bottom: 10px;
       z-index: 999999;
 
-      width: 190px;
+      width: 90px;
       max-width: calc(100vw - 24px);
       padding: 17px;
 
