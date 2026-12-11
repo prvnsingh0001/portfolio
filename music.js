@@ -307,8 +307,8 @@
     }
 
     #prvn-music .vinyl {
-      width: 53px;
-      height: 53px;
+      width: 33px;
+      height: 33px;
       position: absolute;
       border-radius: 50%;
       display: grid;
