@@ -1,9 +1,7 @@
 
 <!doctype html>
-<html lang="en" data-theme="light">
+<html lang="en" data-theme="light" class="prvn-loading">
 <head>
-<link rel="stylesheet" href="/prvn-intro.css">
-<script src="/prvn-intro.js" defer></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#f5f3ed">
@@ -16,6 +14,9 @@
 <meta property="og:type" content="website">
 <meta name="twitter:card" content="summary_large_image">
 <title>Praveen Singh — Data Analyst</title>
+
+<link rel="stylesheet" href="/prvn-intro.css">
+<script src="/prvn-intro.js" defer></script>
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -36,6 +37,7 @@
 --cream:#f5f3ed;
 --font-display:'Fraunces',Georgia,serif;
 --font-:'Manrope',Arial,sans-serif;
+--font-body:'Manrope',Arial,sans-serif;
 --font-mono:'JetBrains Mono',monospace;
 --ease:cubic-bezier(.22,1,.36,1)
 }
@@ -52,7 +54,7 @@
 
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
-{
+body{
 margin:0;
 background:var(--paper);
 color:var(--ink);
@@ -1181,10 +1183,7 @@ color:#b4c0b5
 .footer a:hover{color:var(--lime)}
 .footer div{display:flex;gap:25px}
 
-/* =========================================
-   PREMIUM SCROLL ANIMATION SYSTEM
-========================================= */
-
+/* SCROLL ANIMATIONS */
 .reveal,.reveal-left,.reveal-right,.reveal-zoom{
 opacity:0;
 filter:blur(8px);
@@ -1208,7 +1207,6 @@ filter:blur(0);
 transform:translate(0,0) scale(1)
 }
 
-/* STAGGERED CHILD ANIMATIONS */
 .skill-grid .skill,
 .gallery .project,
 .stat-grid .stat,
@@ -1230,7 +1228,6 @@ opacity:1;
 transform:translateY(0)
 }
 
-/* Stagger delay */
 .skill-grid.visible .skill:nth-child(2),
 .gallery.visible .project:nth-child(2),
 .stat-grid.visible .stat:nth-child(2),
@@ -1383,43 +1380,25 @@ will-change:auto
 </head>
 
 <body>
-<!-- PRVN CINEMATIC INTRO START -->
 
+<!-- PRVN CINEMATIC INTRO -->
 <div id="prvn-intro">
-
   <div class="prvn-intro-glow"></div>
   <div class="prvn-intro-grid"></div>
-
   <div class="prvn-orbit"></div>
   <div class="prvn-orbit prvn-orbit-two"></div>
 
   <div class="prvn-intro-content">
-
     <div class="prvn-logo">PRVN</div>
-
     <div class="prvn-line"></div>
-
-    <div class="prvn-tagline">
-      DATA • OPERATIONS • INTELLIGENCE
-    </div>
-
-    <div class="prvn-caption">
-      INITIALIZING EXPERIENCE
-    </div>
-
-    <div class="prvn-progress">
-      <span></span>
-    </div>
-
+    <div class="prvn-tagline">DATA • OPERATIONS • INTELLIGENCE</div>
+    <div class="prvn-caption">INITIALIZING EXPERIENCE</div>
+    <div class="prvn-progress"><span></span></div>
   </div>
 
-  <button class="prvn-skip" type="button">
-    SKIP INTRO →
-  </button>
-
+  <button class="prvn-skip" type="button">SKIP INTRO →</button>
 </div>
 
-<!-- PRVN CINEMATIC INTRO END -->
 <a class="skip" href="#main">Skip to content</a>
 
 <header class="topbar" id="topbar">
@@ -2127,7 +2106,7 @@ go();
 })();
 </script>
 
-<!-- KEEP YOUR PWA SERVICE WORKER -->
+<!-- PWA SERVICE WORKER -->
 <script>
 if("serviceWorker" in navigator){
 
@@ -2146,7 +2125,7 @@ console.error("PWA registration failed:",err);
 }
 </script>
 
-<!-- KEEP YOUR EXISTING MUSIC PLAYER -->
+<!-- EXISTING MUSIC PLAYER -->
 <script src="/music.js"></script>
 
 </body>
