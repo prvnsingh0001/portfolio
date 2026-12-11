@@ -284,7 +284,7 @@
     }
 
     #prvn-music .visual {
-      height: 90px;
+      height: 40px;
       position: relative;
       overflow: hidden;
       display: flex;
