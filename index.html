@@ -1383,6 +1383,18 @@ will-change:auto
 
 <!-- PRVN CINEMATIC INTRO -->
 <div id="prvn-intro">
+  <script>
+setTimeout(function () {
+  const intro = document.getElementById("prvn-intro");
+
+  if (intro) intro.remove();
+
+  document.body.classList.remove("prvn-intro-active");
+  document.documentElement.classList.remove("prvn-loading");
+
+  document.body.style.overflow = "auto";
+}, 6000);
+</script>
   <div class="prvn-intro-glow"></div>
   <div class="prvn-intro-grid"></div>
   <div class="prvn-orbit"></div>
