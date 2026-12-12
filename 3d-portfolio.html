@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Praveen Singh, Data Analyst</title>
+<meta name="claude:search" content="An interactive portfolio for Praveen Singh, a data analyst. A rotatable 3D tower has floors for education, skills and work; tapping a floor opens its details.">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#e8eef6;--ink:#0c1a30;--mute:#4a5b75;--card:#ffffffd9;--line:#0c1a3022;--a:#c2410c;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#0a1730;--ink:#eef3ff;--mute:#a3b3d1;--card:#14254600;--line:#eef3ff22;--a:#ffb224}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#0a1730;--ink:#eef3ff;--mute:#a3b3d1;--card:#14254600;--line:#eef3ff22;--a:#ffb224}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);font:400 16px/1.6 Archivo,system-ui,sans-serif}
+main{max-width:1000px;margin:auto;padding:20px;display:grid;gap:0 32px}
+@media(min-width:760px){main{grid-template-columns:1fr 1fr;align-items:center}header,footer{grid-column:1/-1}}
+h1{font-size:clamp(44px,13vw,116px);line-height:.95;font-weight:900;font-stretch:62%;animation:wide 1.6s cubic-bezier(.2,.8,.1,1) both}
+@keyframes wide{from{font-stretch:125%;opacity:0}to{font-stretch:62%;opacity:1}}
+header p,#info p{color:var(--mute)}
+canvas{width:100%;height:440px;touch-action:pan-y;cursor:grab}
+nav{display:grid;grid-template-columns:repeat(4,1fr);border-bottom:2px solid var(--line)}
+nav button{font:600 13px Archivo,system-ui,sans-serif;background:none;border:0;border-bottom:3px solid transparent;margin-bottom:-2px;color:var(--mute);padding:12px 2px;cursor:pointer}
+nav button[aria-pressed=true]{color:var(--ink);border-color:var(--a)}
+:focus-visible{outline:3px solid var(--a);outline-offset:2px}
+#info{padding:20px 0;min-height:270px}
+#info>div{animation:in .5s ease both}
+@keyframes in{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}
+h2{font-size:26px;line-height:1.2;font-stretch:80%;margin-bottom:8px}
+ul{list-style:none;margin-top:14px}
+li{padding:9px 0;border-top:1px solid var(--line)}
+a{color:var(--a);font-weight:600;overflow-wrap:anywhere}
+footer{padding:20px 0;border-top:1px solid var(--line);font-size:14px}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+.btn{font:700 15px Archivo,system-ui,sans-serif;border:2px solid var(--a);background:var(--a);color:var(--bg);border-radius:40px;padding:11px 22px;cursor:pointer;margin-top:12px}
+#film{position:fixed;inset:0;z-index:20;background:var(--bg);display:none}
+#film canvas{width:100%;height:100%;cursor:default;touch-action:none}
+#film div{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom,0px) + 16px);display:flex;gap:10px;justify-content:center}
+</style>
+</head>
+<body>
+<main>
+<header><h1>Praveen Singh</h1><p>Data analyst in Gurugram. Drag the tower to turn it, tap a floor to open it.</p><button class="btn" id="play">Play my film with music</button></header>
+<canvas id="c" aria-label="3D tower of career floors; use the buttons to select one"></canvas>
+<div><nav></nav><div id="info" aria-live="polite"></div></div>
+<footer><a href="mailto:its.praveenaswal@zohomail.in">its.praveenaswal@zohomail.in</a> &nbsp; <a href="https://github.com/prvn008" target="_blank" rel="noopener">GitHub: prvn008</a></footer>
+</main>
+<div id="film" role="dialog" aria-label="Animated introduction"><canvas id="v"></canvas><div><button class="btn" id="mute">Mute</button><button class="btn" id="close">Close</button></div></div>
+<script>
+const F=[
+{id:'diploma',tab:'Diploma',h:'12th Diploma',p:'Computer Science. The foundation.',l:[]},
+{id:'btech',tab:'B.Tech',h:'B.Tech, Computer Science',p:'Specialised in Data Analytics.',l:['CGPA 8.06']},
+{id:'skills',tab:'Skills',h:'Tools and certifications',p:'What I build with.',l:['Power BI, DAX and Excel','SQL (MySQL)','Python, Pandas, NumPy, Matplotlib','Flask and PostgreSQL','Certified: Microsoft Power BI, HackerRank SQL']},
+{id:'work',tab:'Work',h:'Data Analyst, NS Arcus',p:'February 2026 to present. Construction and Ready-Mix Concrete, 7 plants.',l:['Sole analytics professional at the company','Power BI dashboards and KPIs','StrategicERP data management']}];
+const c=document.getElementById('c'),x=c.getContext('2d'),nav=document.querySelector('nav'),info=document.getElementById('info'),still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+let sel=3,a=.7,spin=.0025,down=null,moved=0,hits=[],t0=null,lift=F.map(()=>0),W,H;
+F.forEach((f,i)=>{const b=document.createElement('button');b.textContent=f.tab;b.onclick=()=>pick(i);nav.appendChild(b)});
+function pick(i){sel=i;const f=F[i];[...nav.children].forEach((b,n)=>b.setAttribute('aria-pressed',n===i));
+info.innerHTML=`<div><h2>${f.h}</h2><p>${f.p}</p><ul>${f.l.map(s=>`<li>${s}</li>`).join('')}</ul></div>`;history.replaceState(null,'','#'+f.id)}
+function size(){const d=Math.min(devicePixelRatio||1,2);W=c.clientWidth;H=c.clientHeight;c.width=W*d;c.height=H*d;x.setTransform(d,0,0,d,0,0)}
+function P(px,py,pz){const k=Math.min(W/300,1.2),rx=px*Math.cos(a)-pz*Math.sin(a),rz=px*Math.sin(a)+pz*Math.cos(a),s=k*620/(620+rz);return[W/2+rx*s,H-70-(py*k)*s+rz*.42*s]}
+function path(p){x.beginPath();p.forEach((q,i)=>i?x.lineTo(...q):x.moveTo(...q));x.closePath()}
+function line(p,q){x.beginPath();x.moveTo(...p);x.lineTo(...q);x.stroke()}
+function draw(t){
+ t0??=t;const el=(t-t0)/1000,css=getComputedStyle(document.documentElement),ink=css.getPropertyValue('--ink'),acc=css.getPropertyValue('--a');
+ x.clearRect(0,0,W,H);if(!down&&!still)a+=spin;hits=[];
+ x.strokeStyle=ink;x.lineWidth=1;x.globalAlpha=.15;
+ for(let g=-150;g<=150;g+=50){line(P(g,0,-150),P(g,0,150));line(P(-150,0,g),P(150,0,g))}
+ let top=0;
+ F.forEach((f,i)=>{
+  const k=still?1:Math.max(0,Math.min(1,(el-i*.35)/.8)),e=1-(1-k)**3;
+  lift[i]+=((i>sel?26:0)+(i===sel?13:0)-lift[i])*.1;
+  const w=82-i*7,y=i*62+lift[i]+(1-e)*420,h=54,C=[[-w,-w],[w,-w],[w,w],[-w,w]],on=i===sel;
+  top=y+h;if(!k)return;
+  const faces=C.map((p,n)=>{const q=C[(n+1)%4];return{p,q,z:(p[0]+q[0])*Math.sin(a)+(p[1]+q[1])*Math.cos(a)}}).filter(f=>f.z<0);
+  faces.forEach(({p,q},n)=>{
+   const pts=[P(p[0],y,p[1]),P(q[0],y,q[1]),P(q[0],y+h,q[1]),P(p[0],y+h,p[1])];
+   path(pts);hits.push({i,pts});
+   x.globalAlpha=1;x.fillStyle=css.getPropertyValue('--bg');x.fill();
+   x.globalAlpha=on?.85:n?.1:.18;x.fillStyle=on?acc:ink;x.fill();
+   x.globalAlpha=.8;x.strokeStyle=on?acc:ink;x.stroke();
+   for(let col=0;col<4;col++){const u=(col+.2)/4,v=u+.15,at=(s,hh)=>P(p[0]+(q[0]-p[0])*s,y+hh,p[1]+(q[1]-p[1])*s);
+    path([at(u,14),at(v,14),at(v,40),at(u,40)]);x.globalAlpha=still?.5:.25+.5*Math.max(0,Math.sin(el*1.6+col*1.7+i*2+n));x.fillStyle=on?css.getPropertyValue('--bg'):acc;x.fill()}
+  });
+  path(C.map(p=>P(p[0],y+h,p[1])));hits.push({i,pts:C.map(p=>P(p[0],y+h,p[1]))});
+  x.globalAlpha=1;x.fillStyle=css.getPropertyValue('--bg');x.fill();x.globalAlpha=on?.6:.28;x.fillStyle=on?acc:ink;x.fill();x.globalAlpha=1;x.strokeStyle=ink;x.stroke();
+ });
+ const s=still?0:Math.sin(el*.7)*.5,tip=[Math.cos(s)*110,Math.sin(s)*110];
+ x.globalAlpha=.9;x.strokeStyle=acc;x.lineWidth=3;line(P(0,top,0),P(0,top+66,0));line(P(-tip[0]*.35,top+66,-tip[1]*.35),P(tip[0],top+66,tip[1]));
+ x.lineWidth=1;line(P(tip[0],top+66,tip[1]),P(tip[0],top+30,tip[1]));x.globalAlpha=1;
+ requestAnimationFrame(draw);
+}
+c.onpointerdown=e=>{down=e.clientX;moved=0;c.setPointerCapture(e.pointerId)};
+c.onpointermove=e=>{if(down===null)return;const d=e.clientX-down;a+=d*.01;moved+=Math.abs(d);down=e.clientX};
+c.onpointercancel=()=>down=null;
+c.onpointerup=e=>{down=null;if(moved>6)return;const r=c.getBoundingClientRect();
+ for(let n=hits.length-1;n>=0;n--){path(hits[n].pts);const d=c.width/W;if(x.isPointInPath((e.clientX-r.left)*d,(e.clientY-r.top)*d)){pick(hits[n].i);break}}};
+addEventListener('resize',size);
+addEventListener('hashchange',()=>{const i=F.findIndex(f=>'#'+f.id===location.hash);if(i>=0)pick(i)});
+const start=F.findIndex(f=>'#'+f.id===location.hash);
+size();pick(start<0?3:start);requestAnimationFrame(draw);
+
+const $=id=>document.getElementById(id),v=$('v'),g=v.getContext('2d');
+let au,out,timer,raf,begin,beat,muted=false;
+function tone(f,at,len,type,vol,end){const o=au.createOscillator(),n=au.createGain();o.type=type;o.frequency.setValueAtTime(f,at);if(end)o.frequency.exponentialRampToValueAtTime(end,at+len);n.gain.setValueAtTime(vol,at);n.gain.exponentialRampToValueAtTime(.001,at+len);o.connect(n).connect(out);o.start(at);o.stop(at+len)}
+function music(){
+ const roots=[220,174.6,261.6,196];
+ while(beat.at<au.currentTime+.4){const n=beat.n++,r=roots[(n>>4)%4],at=beat.at;
+  if(n%4===0){tone(140,at,.25,'sine',.5,40);tone(r/2,at,.45,'triangle',.22)}
+  tone(r*[1,1.5,2,2.4,3,2,1.5,2][n%8]*(r===220?1:1.02),at,.22,'triangle',.09);
+  if(n%16===0)[1,1.5,2].forEach(m=>tone(r*m,at,2.3,'sine',.06));
+  beat.at+=.15}
+}
+const S=[['Praveen Singh','Data analyst'],['From Uttarakhand','Now in Gurugram'],['B.Tech, Computer Science','Data Analytics, CGPA 8.06'],['Power BI, SQL, Python','The tools I build with'],['Data Analyst at NS Arcus','7 plants, one analytics professional'],['Praveen Singh','its.praveenaswal@zohomail.in']];
+const ease=k=>1-(1-Math.max(0,Math.min(1,k)))**3;
+function text(s,y,size,w,col){g.fillStyle=col;g.font=`900 ${size}px Archivo,sans-serif`;const m=g.measureText(s).width;if(m>w*.9)g.font=`900 ${size*w*.9/m}px Archivo,sans-serif`;g.fillText(s,w/2,y)}
+function frame(){
+ const el=(performance.now()-begin)/1000,i=Math.min(5,Math.floor(el/4)),t=i<5?el%4:el-20,w=v.clientWidth,h=v.clientHeight,d=Math.min(devicePixelRatio||1,2);
+ if(v.width!==Math.round(w*d)){v.width=w*d;v.height=h*d}g.setTransform(d,0,0,d,0,0);
+ const cs=getComputedStyle(document.documentElement),ink=cs.getPropertyValue('--ink'),ac=cs.getPropertyValue('--a'),cx=w/2,cy=h*.38,R=Math.min(w,h)*.3,k=ease(t/1.6);
+ g.clearRect(0,0,w,h);g.textAlign='center';g.strokeStyle=ac;g.fillStyle=ac;g.lineWidth=2;
+ const calm=still,pulse=calm?0:Math.max(0,1-(el%.6)/.25),neon=['#ff3d81','#22d3ee','#a3e635','#ffb224','#a78bfa'];
+ if(!calm){g.lineCap='round';for(let n=0;n<130;n++){const z=(n*.137+el*.45)%1,an=n*2.4,r=z*z*Math.max(w,h),r2=r*(1.12+pulse*.12);g.strokeStyle=neon[n%5];g.globalAlpha=z*.7;g.lineWidth=z*3;g.beginPath();g.moveTo(cx+Math.cos(an)*r,cy+Math.sin(an)*r);g.lineTo(cx+Math.cos(an)*r2,cy+Math.sin(an)*r2);g.stroke()}
+  if(t<1.4)for(let n=0;n<90;n++){const an=n*2.4,r=ease(t/1.4)*R*(1+(n%9)*.18);g.globalAlpha=1-t/1.4;g.fillStyle=neon[n%5];g.beginPath();g.arc(cx+Math.cos(an)*r,cy+Math.sin(an)*r+t*t*50,3,0,7);g.fill()}
+  const eq=w/24;g.globalAlpha=.35;for(let n=0;n<24;n++){g.fillStyle=neon[n%5];const bh=10+Math.abs(Math.sin(el*5+n*.7))*30+pulse*25;g.fillRect(n*eq+2,h-bh,eq-4,bh)}}
+ g.globalAlpha=1;g.strokeStyle=ac;g.fillStyle=ac;g.lineWidth=2+pulse*3;g.shadowColor=ac;g.shadowBlur=10+pulse*18;
+ if(i===0||i===5)for(let r=0;r<3;r++){g.beginPath();g.arc(cx,cy,R*(1-r*.22),el*(r%2?-1:1),el*(r%2?-1:1)+5*k);g.stroke()}
+ if(i===1)[[0,1],[.35,.6]].forEach(([o,a])=>{g.globalAlpha=a;g.beginPath();g.moveTo(cx-R*1.5,cy+R*.6);[-1,-.55,-.15,.3,.7,1.2,1.5].forEach((px,n)=>g.lineTo(cx+px*R,cy+R*.6-((n%2?.9:.25)+o)*R*k));g.stroke()});
+ if(i===2){g.lineWidth=14;g.beginPath();g.arc(cx,cy,R*.8,-1.57,-1.57+6.283*.806*k);g.stroke();text((8.06*k).toFixed(2),cy+14,42,w,ink)}
+ if(i===3)['DAX','SQL','Python','Excel','Flask','Power BI'].forEach((s,n)=>{const an=el+n*1.047;g.fillStyle=ink;g.font='700 17px Archivo';g.fillText(s,cx+Math.cos(an)*R*1.15*k,cy+Math.sin(an)*R*.6*k)});
+ if(i===4)for(let n=0;n<7;n++){const bh=R*(.5+n*.17)*ease(t-n*.15);g.fillStyle=n===6?ac:ink;g.fillRect(cx-R+n*R*.29,cy+R*.7-bh,R*.2,bh)}
+ g.shadowBlur=0;g.globalAlpha=ease(t/.7);const y=h*.68+(1-ease(t/.9))*40,split=calm?0:Math.max(0,1-t/.6)*14+pulse*2;
+ g.globalAlpha*=.7;text(S[i][0],y,48+pulse*3,w-split*2,'#ff3d81');g.save();g.translate(split*2,0);text(S[i][0],y,48+pulse*3,w-split*2,'#22d3ee');g.restore();g.globalAlpha=ease(t/.7);
+ g.save();g.translate(split,0);text(S[i][0],y,48+pulse*3,w-split*2,ink);g.restore();text(S[i][1],y+38,19,w,ac);g.globalAlpha=1;
+ g.fillStyle=ac;g.fillRect(0,0,w*Math.min(1,el/24),4);
+ raf=requestAnimationFrame(frame);
+}
+function stop(){cancelAnimationFrame(raf);clearInterval(timer);au?.close();au=null;$('film').style.display='none';$('play').focus()}
+$('play').onclick=()=>{$('film').style.display='block';begin=performance.now();muted=false;$('mute').textContent='Mute';
+ try{au=new AudioContext();out=au.createGain();out.gain.value=.6;out.connect(au.destination);au.resume();beat={n:0,at:au.currentTime+.05};music();timer=setInterval(music,100)}catch(e){}
+ frame();$('close').focus()};
+$('mute').onclick=()=>{muted=!muted;if(out)out.gain.value=muted?0:.6;$('mute').textContent=muted?'Unmute':'Mute'};
+$('close').onclick=stop;addEventListener('keydown',e=>{if(e.key==='Escape'&&$('film').style.display==='block')stop()});
+</script>
+</body>
+</html>
